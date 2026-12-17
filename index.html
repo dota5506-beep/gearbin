@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Gearbin">
+<meta name="theme-color" content="#248a3d"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="claude:search" content="Gearbin 1.0.8 для iPhone і браузера — облік запчастин для тракторів: каталог, склад, свої вкладки (ремонт, зберігання, продаж, замовлення) з цінами, сканер номера, перенесення з ПК, світла й темна тема. Працює без інтернету, ставиться на екран «Додому».">
+<title>Gearbin</title>
+<script>try{var t=localStorage.getItem('ap.theme')||'system',d=t==='dark'||(t==='system'&&(window.Android&&Android.systemDark?String(Android.systemDark())==='true':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)));document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}</script>
+<style>
+:root{--wall:#eef3f1;--glass:rgba(255,255,255,.74);--card:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:rgba(60,60,67,.14);--blue:#007aff;--green:#248a3d;--orange:#c25e00;--red:#d70015;--gray:#8e8e93;--field:rgba(118,118,128,.12)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:16px/1.4 system-ui,Roboto,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(120% 60% at 0% 0%,#dff3e8 0,transparent 60%),radial-gradient(90% 50% at 100% 10%,#dcebff 0,transparent 60%),radial-gradient(100% 60% at 50% 100%,#fdeedd 0,transparent 60%),var(--wall);background-attachment:fixed;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hidden{display:none!important}
+.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 30px rgba(30,60,50,.08)}
+.btn{min-height:48px;border-radius:14px;padding:6px 14px;line-height:1.2;text-align:center;font-weight:600;background:var(--field);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.green{background:var(--green);color:#fff}
+.btn.danger{color:var(--red);background:rgba(215,0,21,.08)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input.in,select.in,textarea.in{width:100%;height:48px;border-radius:12px;border:0;background:var(--field);padding:0 14px;font-size:16px;outline:none}
+textarea.in{height:auto;min-height:72px;padding:12px 14px;resize:vertical}
+.in:focus{box-shadow:0 0 0 2px var(--blue) inset}
+.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 4px 6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* own tabs */
+.purp{display:flex;flex-wrap:wrap;gap:8px}.purp button{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:20px;background:var(--field);font-weight:600;font-size:15px;color:var(--ink)}
+.purp button[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}.purp i,.pdot{display:inline-block;width:10px;height:10px;border-radius:5px;flex:none}
+.pdot{margin-right:7px;vertical-align:0}.pdot.big{width:18px;height:18px;border-radius:9px;margin:0}
+.grid3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.ftab.add{padding:0 16px;font-size:18px;font-weight:600;color:var(--blue);border-radius:12px 12px 0 0}
+.row.added{box-shadow:inset 0 0 0 2px var(--green)}.list.pick{max-height:52vh;overflow-y:auto;margin-top:10px}
+/* dark theme: «Оформление» in Settings, or the phone's own setting */
+:root{--on-ink:#fff;--sheet:#f2f2f7;--raised:#fff}
+:root[data-theme=dark]{color-scheme:dark;--wall:#000;--glass:rgba(28,28,30,.82);--card:#1c1c1e;--ink:#f5f5f7;--muted:#98989f;--line:rgba(84,84,88,.6);--blue:#0a84ff;--green:#30d158;--orange:#ff9f0a;--red:#ff453a;--gray:#8e8e93;--field:rgba(118,118,128,.26);--on-ink:#000;--sheet:#1c1c1e;--raised:#2c2c2e}
+[data-theme=dark] body{background:radial-gradient(120% 60% at 0% 0%,#0d2a1d 0,transparent 60%),radial-gradient(90% 50% at 100% 10%,#0c1d36 0,transparent 60%),radial-gradient(100% 60% at 50% 100%,#2a1a0b 0,transparent 60%),#000}
+[data-theme=dark] .glass{border-color:rgba(255,255,255,.07);box-shadow:0 8px 30px rgba(0,0,0,.45)}
+[data-theme=dark] .langs button[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true]{color:var(--on-ink)}
+[data-theme=dark] .chip{background:rgba(44,44,46,.92)}[data-theme=dark] .set .btn{background:var(--raised)}
+[data-theme=dark] .seg button[aria-pressed=true]{background:#636366;box-shadow:none}
+[data-theme=dark] .sheet{background:var(--sheet)}[data-theme=dark] .dt th{background:var(--sheet)}
+[data-theme=dark] .photo,[data-theme=dark] .nophoto,[data-theme=dark] .facts,[data-theme=dark] .step button,[data-theme=dark] .step input,[data-theme=dark] .pics button,[data-theme=dark] .pv div,[data-theme=dark] .stats span,[data-theme=dark] .dt,[data-theme=dark] .row{background:var(--raised)}
+[data-theme=dark] .sheet .row{background:#3a3a3c}[data-theme=dark] .ftab{background:rgba(255,255,255,.07)}[data-theme=dark] .ftab[aria-pressed=true]{background:var(--card)}
+[data-theme=dark] .row{box-shadow:none}[data-theme=dark] .toast{background:rgba(58,58,60,.96)}[data-theme=dark] .btn.danger{background:rgba(255,69,58,.14)}
+[data-theme=dark] input,[data-theme=dark] textarea,[data-theme=dark] select{color:var(--ink)}
+.scres .cand .k{display:block;font-size:12px;color:var(--muted);font-weight:500}.kindline{margin:-4px 2px 8px;font-size:13px;font-weight:600}.kindline.ok{color:var(--green)}.kindline.warn{color:var(--orange)}
+.scres .q{margin:4px 2px 0;font-weight:650;font-size:16px}
+.fmt h3{margin:4px 0 8px}.fmt div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.fmt div b{font-weight:650}.fmt code{font:600 13px ui-monospace,monospace;background:var(--field);border-radius:6px;padding:1px 5px;margin-right:4px;display:inline-block;margin-top:3px}.fmt .bad b{color:var(--orange)}
+[data-theme=dark] .scres{background:var(--sheet);color:var(--ink)}
+</style>
+</head>
+<body>
+
+<!-- ===== login ===== -->
+<style>
+#login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px calc(24px + env(safe-area-inset-bottom))}
+#login .box{width:100%;max-width:380px;border-radius:28px;padding:28px 22px;text-align:center}
+#login img{width:112px;height:112px;border-radius:26px;box-shadow:0 10px 30px rgba(0,60,20,.2)}
+#login h1{margin:14px 0 18px;font-size:30px}
+#login .in{margin-top:10px;text-align:center}
+#login .err{color:var(--red);min-height:22px;font-size:14px;margin:8px 0}
+.langs{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.langs button{height:40px;min-width:56px;border-radius:20px;background:var(--field);font-weight:600;font-size:14px}
+.langs button[aria-pressed=true]{background:var(--ink);color:#fff}
+</style>
+<section id="login">
+  <div class="box glass">
+    <img src="logo.png" alt="">
+    <h1>Gearbin</h1>
+    <form id="loginForm" autocomplete="off">
+      <input class="in" id="pw1" type="password" placeholder="Пароль" aria-label="Пароль">
+      <input class="in hidden" id="pw2" type="password" placeholder="Повторите пароль" aria-label="Повторите пароль">
+      <p class="err" id="loginErr"></p>
+      <button class="btn primary wide" id="loginBtn" type="submit">Войти</button>
+    </form>
+  </div>
+  <div class="langs" id="loginLangs"></div>
+</section>
+
+<!-- ===== app ===== -->
+<style>
+#app{min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.head{position:sticky;top:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-radius:0 0 22px 22px}
+.headrow{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+.headrow img{width:38px;height:38px;border-radius:10px}
+.headrow h1{margin:0;font-size:22px;line-height:1.1}
+.headrow p{margin:0;font-size:13px;color:var(--muted)}
+.icon-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-left:auto}
+.icon-btn+.icon-btn{margin-left:0}
+.search{position:relative;max-width:760px;margin:10px auto 0}
+.search svg{position:absolute;left:12px;top:14px;width:20px;height:20px;color:var(--muted)}
+.search input{padding-left:40px}
+.chips{display:flex;gap:8px;overflow-x:auto;max-width:760px;margin:10px auto 0;padding-bottom:2px;scrollbar-width:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.8);border:1px solid var(--line);font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:12px 16px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tile{border-radius:18px;padding:14px;text-align:left}
+.tile b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border-radius:16px;padding:10px 12px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--field);display:grid;place-items:center;color:var(--gray)}
+.row b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.row .num{font:500 13px/1.3 ui-monospace,"Roboto Mono",monospace;color:var(--muted);overflow-wrap:anywhere}
+.row .meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qty{text-align:right;white-space:nowrap}
+.qty strong{display:block;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.qty span{font-size:12px;color:var(--muted)}
+.qty.low strong{color:var(--orange)}.qty.zero strong{color:var(--gray)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:6px;background:rgba(194,94,0,.12);color:var(--orange);margin-left:4px;vertical-align:1px}
+.empty{border-radius:22px;padding:28px 20px;text-align:center}
+.empty h2{margin:6px 0;font-size:21px}
+.empty p{color:var(--muted);margin:0 auto 16px;max-width:420px}
+.more{color:var(--muted);text-align:center;font-size:14px;padding:12px}
+.card{border-radius:20px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:10px}
+.card h3 i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-style:normal}
+.bars div{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars s{display:block;height:10px;border-radius:5px;background:var(--blue);text-decoration:none}
+.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.hist{font-size:14px}.hist div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.hist small{color:var(--muted)}
+.set{display:flex;flex-direction:column;gap:8px}
+.set .btn{justify-content:flex-start;background:rgba(255,255,255,.85)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--field);border-radius:12px;padding:3px}
+.seg button{height:40px;border-radius:10px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;height:58px;border-radius:14px;font-size:11px;font-weight:600;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tabs button{padding-left:1px;padding-right:1px}.tabs .tl{font-style:normal;display:block;max-width:100%;padding:0;font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px}.tabs .tl.long{font-size:9.5px;letter-spacing:-.35px;padding:0}
+.tabs button span{width:34px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;opacity:.55}
+.tabs button[aria-current=page]{color:var(--ink)}.tabs button[aria-current=page] span{opacity:1}
+.fab{position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:6;width:60px;height:60px;border-radius:30px;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,122,255,.4)}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;background:rgba(29,29,31,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;max-width:calc(100% - 32px);text-align:center}
+</style>
+<section id="app" class="hidden">
+  <header class="head glass">
+    <div class="headrow">
+      <img src="logo.png" alt="">
+      <div><h1 id="title">Gearbin</h1><p id="subtitle"></p></div>
+      <button class="icon-btn" id="moreBtn" aria-label="Ещё"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+      <button class="icon-btn" id="lockBtn" aria-label="Заблокировать"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+    </div>
+    <div class="search" id="searchBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Поиск: название или артикул" aria-label="Поиск"></div>
+    <div class="ftabs hidden" id="ftabs" role="tablist"></div>
+    <div class="chips" id="chips"></div>
+  </header>
+  <main id="view"></main>
+  <button class="fab" id="fab" aria-label="Добавить"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <nav class="tabs glass" id="tabs"></nav>
+</section>
+<div class="toast hidden" id="toast" role="status"></div>
+
+<!-- ===== sheet ===== -->
+<style>
+.shade{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.32);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#f2f2f7;width:100%;max-width:760px;max-height:94vh;overflow-y:auto;overflow-x:hidden;border-radius:22px 22px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.grab{width:40px;height:5px;border-radius:3px;background:rgba(0,0,0,.18);margin:4px auto 12px}
+.sheet h2{margin:0 0 4px;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.sub{margin:0 0 10px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.photo{width:100%;aspect-ratio:4/3;border-radius:18px;object-fit:contain;background:#fff;display:block}
+.nophoto{width:100%;aspect-ratio:16/9;border-radius:18px;background:#fff;display:grid;place-items:center;color:var(--gray)}
+.facts{background:#fff;border-radius:16px;padding:2px 14px;margin:12px 0}
+.facts div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.facts span{overflow-wrap:anywhere}
+.facts div:last-child{border:0}.facts span{color:var(--muted)}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;align-items:center;margin:12px 0}
+.step button{height:56px;border-radius:16px;background:#fff;font-size:28px}
+.step input{height:56px;border-radius:16px;border:0;background:#fff;text-align:center;font-size:26px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.pics button{aspect-ratio:1;border-radius:12px;overflow:hidden;background:#fff;padding:0}
+.pics img{width:100%;height:100%;object-fit:cover;display:block}
+.pv{display:flex;flex-direction:column;gap:6px;max-height:36vh;overflow:auto;margin:10px 0}
+.pv div{background:#fff;border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
+.pv i{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}.pv i.new{color:var(--green)}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.stats span{background:#fff;border-radius:10px;padding:6px 10px;font-size:14px}
+.note{font-size:14px;color:var(--muted);margin:8px 2px}
+.err{color:var(--red);font-size:14px;margin:8px 2px;min-height:1em}
+.dt{overflow:auto;max-height:46vh;margin:10px 0;border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
+.dt table{border-collapse:collapse;font-size:13px;min-width:100%}.dt th{position:sticky;top:0;background:#f2f2f7;font-weight:600;text-align:left;z-index:1}
+.dt th,.dt td{padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}.dt td.w{white-space:normal;min-width:150px}
+.dt tr.extra td{color:var(--orange)}.dt td.ok{color:var(--green)}.dt td.no{color:var(--muted)}
+.dfacts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin:6px 0 4px}.dfacts b{color:var(--muted);font-weight:500}.dfacts span{overflow-wrap:anywhere}
+.docrow{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:16px;padding:12px 14px;margin:0 0 10px;font:inherit;color:inherit}
+.docrow b{display:block;font-size:16px}.docrow span{display:block;color:var(--muted);font-size:13px;margin-top:3px}.docrow em{font-style:normal;float:right;font-weight:600;color:var(--ink)}
+.ask{text-align:center;padding:6px 4px 14px}.ask h2{margin:10px 0 8px}.ask p{margin:6px 0;line-height:1.45}.ask-icon{width:76px;height:76px;margin:6px auto 0;border-radius:22px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#34c759,#007aff)}.ask-icon.warn{background:linear-gradient(160deg,#ff9500,#ff3b30)}
+.ftabs{display:flex;gap:4px;overflow-x:auto;max-width:760px;margin:10px auto 0;scrollbar-width:none;border-bottom:1px solid var(--line)}.ftabs::-webkit-scrollbar{display:none}
+.ftab{flex:none;display:flex;align-items:center;height:40px;border-radius:12px 12px 0 0;background:rgba(255,255,255,.55);color:var(--muted);font-size:14px;font-weight:500;max-width:240px}
+.ftab[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:650;box-shadow:inset 0 -3px 0 var(--blue)}
+button.ftab{padding:0 16px}.ftab button{height:40px;padding:0 4px 0 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px;color:inherit;font-weight:inherit}.ftab .x{padding:0 12px 0 8px;font-size:13px;color:var(--muted)}
+.dtbar{border-radius:16px;padding:12px;margin-bottom:10px}.dtbar p{margin:0 2px 10px;font-size:13px;color:var(--muted)}.row.gone{opacity:.55}.row .compat{color:var(--green);white-space:normal}
+.cprow{padding:10px 2px;border-bottom:1px solid var(--line)}.cprow b{display:block;font-size:15px}.cprow .num{font:500 13px ui-monospace,monospace;color:var(--muted)}.cprow .check{min-height:40px}
+.inrow{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}.scanbtn{height:48px;padding:0;display:grid;place-items:center;color:var(--blue)}
+.scanner{position:fixed;inset:0;z-index:35;background:#000;color:#fff;overflow:hidden}.scanner video,.scanner canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scframe{position:absolute;left:max(7%,calc(50% - 300px));right:max(7%,calc(50% - 300px));top:38%;height:max(12%,64px);border-radius:12px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
+.scframe i{position:absolute;width:28px;height:28px;border:4px solid #fff}.scframe i:nth-child(1){left:-3px;top:-3px;border-right:0;border-bottom:0;border-top-left-radius:13px}.scframe i:nth-child(2){right:-3px;top:-3px;border-left:0;border-bottom:0;border-top-right-radius:13px}.scframe i:nth-child(3){left:-3px;bottom:-3px;border-right:0;border-top:0;border-bottom-left-radius:13px}.scframe i:nth-child(4){right:-3px;bottom:-3px;border-left:0;border-top:0;border-bottom-right-radius:13px}.scanner.busy .scframe i{border-color:#ffd60a}
+.schead{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 12px 8px;text-align:center}.schead b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scicon{width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center}.scicon.on{background:#ffd60a;color:#000}.scicon.hidden{display:grid;visibility:hidden}
+.schint{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:86%;top:calc(50% + 22px);margin:0;padding:7px 14px;border-radius:14px;background:rgba(0,0,0,.55);text-align:center;font-size:14px;line-height:1.35}.schint:empty{display:none}
+.scbar{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;padding:12px 16px calc(20px + env(safe-area-inset-bottom))}
+.scside,.scshot{display:flex;flex-direction:column;align-items:center;gap:7px;color:#fff;font-size:12px;font-weight:600}.scside em,.scshot em{font-style:normal;white-space:nowrap}
+.scside{justify-self:center}.scside span{width:52px;height:52px;border-radius:26px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.scshot span{width:76px;height:76px;border-radius:38px;border:5px solid #fff;display:grid;place-items:center}.scshot span::after{content:'';width:60px;height:60px;border-radius:30px;background:#fff}
+.scshot:disabled span{border-color:#ffd60a rgba(255,255,255,.35) rgba(255,255,255,.35);animation:scspin .9s linear infinite}.scshot:disabled span::after{background:rgba(255,255,255,.55)}.scshot:disabled em{opacity:.6}
+@keyframes scspin{to{transform:rotate(360deg)}}
+.scres{position:absolute;left:0;right:0;bottom:0;z-index:2;background:#f2f2f7;color:var(--ink);border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}.scres h3{margin:2px 0 8px}
+.scres .cand{display:block;text-align:left;margin-bottom:8px;height:auto;padding:10px 14px}.scres .cand b{font:600 18px ui-monospace,monospace;display:block}.scres .cand span{font-size:13px;color:var(--green)}.scres .in{margin:4px 0 10px;font:600 18px ui-monospace,monospace}
+.loose{margin:12px 0;padding:12px;border-radius:16px;background:rgba(255,149,0,.1)}.loose h3{margin:0 0 4px;font-size:16px}.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:8px}.lrow span{font-weight:600;white-space:nowrap}
+.check{display:flex;align-items:center;gap:12px;min-height:48px}.check input{width:24px;height:24px;accent-color:var(--blue)}
+.lightbox{position:fixed;inset:0;z-index:40;background:#000;display:grid;place-items:center}
+.lightbox img{max-width:100%;max-height:100%}
+</style>
+<div class="shade hidden" id="shade"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div class="lightbox hidden" id="lightbox"><img id="lightImg" alt=""></div>
+<input type="file" id="fileXlsx" class="hidden" accept=".xlsx,.xlsm,.csv,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/json">
+<input type="file" id="fileImg" class="hidden" accept="image/*">
+
+<script>
+{
+/* ================= i18n ================= */
+const UK = {"Пока только в Android и на ПК":"Поки що тільки в Android і на ПК","Поиск по номеру в интернете работает в приложении для Android и в программе для компьютера. В версии для iPhone он появится позже — пока можно поискать в Google.":"Пошук за номером в інтернеті працює в застосунку для Android і в програмі для комп'ютера. У версії для iPhone він з'явиться пізніше — поки можна пошукати в Google.","Пароль":"Пароль","Повторите пароль":"Повторіть пароль","Войти":"Увійти","Создать":"Створити","Придумайте пароль":"Придумайте пароль","Пароль защищает базу. Если его забыть, данные не открыть.":"Пароль захищає базу. Якщо його забути, дані не відкрити.","Пароли не совпадают":"Паролі не збігаються","Минимум 4 символа":"Мінімум 4 символи","Неверный пароль":"Невірний пароль","Каталог":"Каталог","Склад":"Склад","Отчёты":"Звіти","Настройки":"Налаштування","Поиск: название или артикул":"Пошук: назва або артикул","Все":"Усі","Б/У":"Б/В","Новое":"Нове","Заканчивается":"Закінчується","Нет в наличии":"Немає в наявності","Есть на складе":"Є на складі","деталей":"деталей","на складе":"на складі","Добавить":"Додати","Ещё":"Ще","Заблокировать":"Заблокувати","Каталог пуст":"Каталог порожній","Добавьте деталь вручную или загрузите Excel: корзину дилера, дефектный акт или свою таблицу.":"Додайте деталь вручну або завантажте Excel: кошик дилера, дефектний акт чи свою таблицю.","Импорт из Excel":"Імпорт з Excel","Добавить деталь":"Додати деталь","Ничего не нашлось.":"Нічого не знайшлося.","Показаны первые":"Показано перші","из":"з","Уточните поиск.":"Уточніть пошук.","Новая деталь":"Нова деталь","Изменить деталь":"Змінити деталь","Название":"Назва","Серийный номер / артикул":"Серійний номер / артикул","Бренд техники":"Бренд техніки","Модель двигателя":"Модель двигуна","Состояние":"Стан","Моточасы / возраст":"Мотогодини / вік","Количество":"Кількість","Место на складе":"Місце на складі","Примечания":"Примітки","Сохранить":"Зберегти","Отмена":"Скасувати","Удалить":"Видалити","Точно удалить?":"Точно видалити?","Заполните название и артикул.":"Заповніть назву та артикул.","Такой артикул уже есть:":"Такий артикул уже є:","Фото":"Фото","Выбрать фото":"Вибрати фото","Найти фото по номеру":"Знайти фото за номером","Убрать фото":"Прибрати фото","Изменить":"Змінити","Приход":"Прихід","Списать":"Списати","Подходит к":"Підходить до","Источник":"Джерело","Артикул":"Артикул","Ед.":"Од.","Деталь добавлена":"Деталь додано","Сохранено":"Збережено","Деталь удалена":"Деталь видалено","Ищу фото…":"Шукаю фото…","Нет интернета или ничего не нашлось.":"Немає інтернету або нічого не знайшлося.","Это оно?":"Це воно?","Да, это оно":"Так, це воно","Другое":"Інше","Загружаю фото…":"Завантажую фото…","Не удалось загрузить фото.":"Не вдалося завантажити фото.","Фото сохранено":"Фото збережено","Причина":"Причина","Продажа":"Продаж","Ремонт":"Ремонт","Брак":"Брак","Сколько":"Скільки","Мало на складе":"Мало на складі","Позиций":"Позицій","Штук всего":"Штук усього","Деталей":"Деталей","Нет на складе":"Немає на складі","По брендам":"За брендами","Последние движения":"Останні рухи","Движений пока нет.":"Рухів поки немає.","приход":"прихід","списание":"списання","импорт":"імпорт","Язык":"Мова","Безопасность":"Безпека","Сменить пароль":"Змінити пароль","Данные":"Дані","Экспорт в Excel (CSV)":"Експорт в Excel (CSV)","Резервная копия":"Резервна копія","Восстановить из копии":"Відновити з копії","О программе":"Про програму","Версия":"Версія","Полная версия — программа Gearbin для Windows.":"Повна версія — програма Gearbin для Windows.","Старый пароль":"Старий пароль","Новый пароль":"Новий пароль","Пароль изменён":"Пароль змінено","Копия сохранена":"Копію збережено","Файл не сохранён":"Файл не збережено","Деталей в файле:":"Деталей у файлі:","Новых:":"Нових:","Уже есть:":"Вже є:","Без артикула, не войдут:":"Без артикула, не потраплять:","Добавить количество на склад":"Додати кількість на склад","Детали, которые уже есть, не дублируются.":"Деталі, які вже є, не дублюються.","Количество из файла прибавится к остатку.":"Кількість із файлу додасться до залишку.","Это дефектный акт: количество — сколько нужно на ремонт, на склад оно не идёт.":"Це дефектний акт: кількість — скільки потрібно на ремонт, на склад вона не йде.","Импортировать":"Імпортувати","Добавлено новых:":"Додано нових:","Уже были:":"Вже були:","Заказ из корзины дилера":"Замовлення з кошика дилера","Дефектный акт":"Дефектний акт","Таблица деталей":"Таблиця деталей","уже есть":"вже є","+ новая":"+ нова","Не получилось прочитать файл":"Не вдалося прочитати файл","Понятно":"Зрозуміло","Пароль от копии":"Пароль від копії","Восстановить":"Відновити","Это заменит текущую базу. Продолжить?":"Це замінить поточну базу. Продовжити?","Да, восстановить":"Так, відновити","База восстановлена":"Базу відновлено","Неверный пароль или повреждённый файл":"Невірний пароль або пошкоджений файл","Фото по номеру ищется в интернете.":"Фото за номером шукається в інтернеті.","шт.":"шт.","Любой":"Будь-який","Нет фото":"Немає фото","Всё":"Все","Без бренда":"Без бренду"};
+const EN = {"Пока только в Android и на ПК":"Android and PC only for now","Поиск по номеру в интернете работает в приложении для Android и в программе для компьютера. В версии для iPhone он появится позже — пока можно поискать в Google.":"Searching the internet by number works in the Android app and the PC program. It will come to the iPhone version later — for now you can search Google.","Пароль":"Password","Повторите пароль":"Repeat password","Войти":"Sign in","Создать":"Create","Придумайте пароль":"Create a password","Пароль защищает базу. Если его забыть, данные не открыть.":"The password protects the database. If you forget it, the data cannot be opened.","Пароли не совпадают":"Passwords do not match","Минимум 4 символа":"At least 4 characters","Неверный пароль":"Wrong password","Каталог":"Catalog","Склад":"Stock","Отчёты":"Reports","Настройки":"Settings","Поиск: название или артикул":"Search: name or part number","Все":"All","Б/У":"Used","Новое":"New","Заканчивается":"Running low","Нет в наличии":"Out of stock","Есть на складе":"In stock","деталей":"parts","на складе":"in stock","Добавить":"Add","Ещё":"More","Заблокировать":"Lock","Каталог пуст":"Catalog is empty","Добавьте деталь вручную или загрузите Excel: корзину дилера, дефектный акт или свою таблицу.":"Add a part by hand or load Excel: a dealer cart, a defect report or your own table.","Импорт из Excel":"Import from Excel","Добавить деталь":"Add part","Ничего не нашлось.":"Nothing found.","Показаны первые":"Showing first","из":"of","Уточните поиск.":"Refine the search.","Новая деталь":"New part","Изменить деталь":"Edit part","Название":"Name","Серийный номер / артикул":"Serial / part number","Бренд техники":"Machine brand","Модель двигателя":"Engine model","Состояние":"Condition","Моточасы / возраст":"Hours / age","Количество":"Quantity","Место на складе":"Location","Примечания":"Notes","Сохранить":"Save","Отмена":"Cancel","Удалить":"Delete","Точно удалить?":"Delete for sure?","Заполните название и артикул.":"Fill in the name and part number.","Такой артикул уже есть:":"This part number already exists:","Фото":"Photo","Выбрать фото":"Choose photo","Найти фото по номеру":"Find photo by number","Убрать фото":"Remove photo","Изменить":"Edit","Приход":"Receive","Списать":"Write off","Подходит к":"Fits","Источник":"Source","Артикул":"Part number","Ед.":"Unit","Деталь добавлена":"Part added","Сохранено":"Saved","Деталь удалена":"Part deleted","Ищу фото…":"Searching photos…","Нет интернета или ничего не нашлось.":"No internet or nothing found.","Это оно?":"Is this it?","Да, это оно":"Yes, this one","Другое":"Other","Загружаю фото…":"Loading photo…","Не удалось загрузить фото.":"Could not load the photo.","Фото сохранено":"Photo saved","Причина":"Reason","Продажа":"Sale","Ремонт":"Repair","Брак":"Defect","Сколько":"How many","Мало на складе":"Low stock","Позиций":"Lines","Штук всего":"Units total","Деталей":"Parts","Нет на складе":"Out of stock","По брендам":"By brand","Последние движения":"Recent movements","Движений пока нет.":"No movements yet.","приход":"received","списание":"written off","импорт":"import","Язык":"Language","Безопасность":"Security","Сменить пароль":"Change password","Данные":"Data","Экспорт в Excel (CSV)":"Export to Excel (CSV)","Резервная копия":"Backup","Восстановить из копии":"Restore from backup","О программе":"About","Версия":"Version","Полная версия — программа Gearbin для Windows.":"Full version: Gearbin for Windows.","Старый пароль":"Old password","Новый пароль":"New password","Пароль изменён":"Password changed","Копия сохранена":"Backup saved","Файл не сохранён":"File not saved","Деталей в файле:":"Parts in file:","Новых:":"New:","Уже есть:":"Already in:","Без артикула, не войдут:":"No part number, skipped:","Добавить количество на склад":"Add quantity to stock","Детали, которые уже есть, не дублируются.":"Parts already in the catalog are not duplicated.","Количество из файла прибавится к остатку.":"Quantities from the file are added to stock.","Это дефектный акт: количество — сколько нужно на ремонт, на склад оно не идёт.":"This is a defect report: the quantity is what the repair needs, it is not added to stock.","Импортировать":"Import","Добавлено новых:":"New added:","Уже были:":"Already there:","Заказ из корзины дилера":"Dealer cart order","Дефектный акт":"Defect report","Таблица деталей":"Parts table","уже есть":"exists","+ новая":"+ new","Не получилось прочитать файл":"Could not read the file","Понятно":"OK","Пароль от копии":"Backup password","Восстановить":"Restore","Это заменит текущую базу. Продолжить?":"This replaces the current database. Continue?","Да, восстановить":"Yes, restore","База восстановлена":"Database restored","Неверный пароль или повреждённый файл":"Wrong password or damaged file","Фото по номеру ищется в интернете.":"Photo search by number uses the internet.","шт.":"pcs","Любой":"Any","Нет фото":"No photo","Всё":"All","Без бренда":"No brand"};
+let lang = 'ru';
+try { lang = localStorage.getItem('ap.lang') || 'ru'; } catch (e) {}
+Object.assign(UK, {"Документы": "Документи", "Тип": "Тип", "Номер": "Номер", "Дата": "Дата", "Клиент": "Клієнт", "Техника": "Техніка", "Серийный №": "Серійний №", "Моточасы": "Мотогодини", "Итого": "Разом", "Файл": "Файл", "без артикула": "без артикула", "нет в базе": "немає в базі", "нет на складе": "немає на складі", "Без артикула (останутся в документе):": "Без артикула (залишаться в документі):", "Документ целиком сохранится в разделе «Документы».": "Документ повністю збережеться в розділі «Документи».", "Документ сохранён.": "Документ збережено.", "Документов пока нет": "Документів поки немає", "Загрузите корзину дилера или дефектный акт — файл сохранится здесь целиком: все столбцы, цены, итог.": "Завантажте кошик дилера або дефектний акт — файл збережеться тут повністю: усі стовпці, ціни, підсумок.", "поз.": "поз.", "Позиций с артикулом:": "Позицій з артикулом:", "без артикула:": "без артикула:", "Итого:": "Разом:", "В Excel": "В Excel", "Закрыть": "Закрити", "Документ удалён": "Документ видалено", "ИТОГО": "РАЗОМ", "Экспорт в Excel": "Експорт в Excel", "Перенос ПК ↔ телефон": "Перенесення ПК ↔ телефон", "Детали, остатки, фото и документы в одном файле с паролем. На компьютере: Настройки → Перенос ПК ↔ телефон.": "Деталі, залишки, фото й документи в одному файлі з паролем. На комп’ютері: Налаштування → Перенесення ПК ↔ телефон.", "Перенос на компьютер": "Перенесення на комп’ютер", "Перенос с компьютера": "Перенесення з комп’ютера", "Придумайте пароль для файла (минимум 4 символа). Его нужно будет ввести на компьютере.": "Придумайте пароль для файлу (мінімум 4 символи). Його треба буде ввести на комп’ютері.", "Это не файл переноса Gearbin.": "Це не файл перенесення Gearbin.", "Пароль, который вы придумали, когда сохраняли файл:": "Пароль, який ви придумали, коли зберігали файл:", "Сделан:": "Створено:", "Новых документов:": "Нових документів:", "Обновить остатки у деталей, которые уже есть": "Оновити залишки деталей, які вже є", "Новые детали добавятся вместе с количеством и фото. У уже существующих дополнятся пустые поля; остаток меняется, только если отмечено выше.": "Нові деталі додадуться разом з кількістю й фото. В уже наявних доповняться порожні поля; залишок змінюється, лише якщо позначено вище.", "Загрузить": "Завантажити", "Документов:": "Документів:", "Изменён остаток:": "Змінено залишок:", "перенос": "перенесення"});
+Object.assign(EN, {"Документы": "Documents", "Тип": "Type", "Номер": "Number", "Дата": "Date", "Клиент": "Customer", "Техника": "Machine", "Серийный №": "Serial No.", "Моточасы": "Engine hours", "Итого": "Total", "Файл": "File", "без артикула": "no part number", "нет в базе": "not in base", "нет на складе": "out of stock", "Без артикула (останутся в документе):": "No part number (kept in the document):", "Документ целиком сохранится в разделе «Документы».": "The whole document is saved under “Documents”.", "Документ сохранён.": "Document saved.", "Документов пока нет": "No documents yet", "Загрузите корзину дилера или дефектный акт — файл сохранится здесь целиком: все столбцы, цены, итог.": "Load a dealer cart or a defect report — the whole file is kept here: all columns, prices, total.", "поз.": "items", "Позиций с артикулом:": "Items with part number:", "без артикула:": "without part number:", "Итого:": "Total:", "В Excel": "To Excel", "Закрыть": "Close", "Документ удалён": "Document deleted", "ИТОГО": "TOTAL", "Экспорт в Excel": "Export to Excel", "Перенос ПК ↔ телефон": "PC ↔ phone transfer", "Детали, остатки, фото и документы в одном файле с паролем. На компьютере: Настройки → Перенос ПК ↔ телефон.": "Parts, stock, photos and documents in one password-protected file. On the PC: Settings → PC ↔ phone transfer.", "Перенос на компьютер": "Transfer to computer", "Перенос с компьютера": "Transfer from computer", "Придумайте пароль для файла (минимум 4 символа). Его нужно будет ввести на компьютере.": "Choose a password for the file (at least 4 characters). You will enter it on the computer.", "Это не файл переноса Gearbin.": "This is not an Gearbin transfer file.", "Пароль, который вы придумали, когда сохраняли файл:": "The password you chose when saving the file:", "Сделан:": "Made:", "Новых документов:": "New documents:", "Обновить остатки у деталей, которые уже есть": "Update stock of parts that already exist", "Новые детали добавятся вместе с количеством и фото. У уже существующих дополнятся пустые поля; остаток меняется, только если отмечено выше.": "New parts are added with quantity and photo. Existing ones get empty fields filled in; stock changes only if ticked above.", "Загрузить": "Load", "Документов:": "Documents:", "Изменён остаток:": "Stock changed:", "перенос": "transfer"});
+Object.assign(UK, {"Все": "Усі", "Закрыть": "Закрити", "Документ": "Документ", "Открыть вкладкой в каталоге": "Відкрити вкладкою в каталозі", "Таблица файла": "Таблиця файлу", "На какие трактора": "На які трактори", "Цена": "Ціна", "по файлу": "за файлом", "Подходит": "Підходить", "Для всех деталей с артикулом уже указано, на какие трактора.": "Для всіх деталей з артикулом уже вказано, на які трактори.", "Ищу в интернете по номеру детали. Отметьте верное — запишется в карточку.": "Шукаю в інтернеті за номером деталі. Позначте правильне — запишеться в картку.", "Стоп": "Стоп", "Сохранить отмеченные": "Зберегти позначені", "Записано деталям:": "Записано деталям:", "Ищу": "Шукаю", "не найдено": "не знайдено", "Готово. Найдено для деталей:": "Готово. Знайдено для деталей:"});
+Object.assign(EN, {"Все": "All", "Закрыть": "Close", "Документ": "Document", "Открыть вкладкой в каталоге": "Open as a Catalog tab", "Таблица файла": "File table", "На какие трактора": "Which tractors", "Цена": "Price", "по файлу": "in file", "Подходит": "Fits", "Для всех деталей с артикулом уже указано, на какие трактора.": "Every part with a number already has its tractors.", "Ищу в интернете по номеру детали. Отметьте верное — запишется в карточку.": "Searching online by part number. Tick what is right — it goes into the card.", "Стоп": "Stop", "Сохранить отмеченные": "Save ticked", "Записано деталям:": "Saved for parts:", "Ищу": "Searching", "не найдено": "not found", "Готово. Найдено для деталей:": "Done. Found for parts:"});
+Object.assign(UK, {"Заполните название.": "Заповніть назву.", "Без артикула": "Без артикула", "Добавятся по названию. Можно уточнить — например, дописать марку масла после названия.": "Додадуться за назвою. Можна уточнити — наприклад, дописати марку оливи після назви.", "Разрешить доступ к интернету?": "Дозволити доступ до інтернету?", "Gearbin выходит в интернет только по вашей кнопке — найти фото детали или на какие трактора она идёт. В поиск (Bing, DuckDuckGo) уходит номер или название детали — и больше ничего.": "Gearbin виходить в інтернет лише за вашою кнопкою — знайти фото деталі або на які трактори вона йде. У пошук (Bing, DuckDuckGo) іде номер або назва деталі — і більше нічого.", "База остаётся на телефоне. Выключить можно в Настройках.": "База залишається на телефоні. Вимкнути можна в Налаштуваннях.", "Не сейчас": "Не зараз", "Разрешить": "Дозволити", "Нет подключения к интернету": "Немає з'єднання з інтернетом", "Телефон сейчас не в сети. Включите Wi‑Fi или мобильные данные и нажмите «Повторить».": "Телефон зараз не в мережі. Увімкніть Wi‑Fi або мобільні дані й натисніть «Повторити».", "Gearbin не может выйти в интернет": "Gearbin не може вийти в інтернет", "Телефон в сети, но приложению закрыт доступ. Откройте настройки Gearbin → «Мобильные данные и Wi‑Fi» (или «Сетевой доступ», «Передача данных») и разрешите. Ещё проверьте экономию трафика и VPN.": "Телефон у мережі, але застосунку закрито доступ. Відкрийте налаштування Gearbin → «Мобільні дані та Wi‑Fi» (або «Мережевий доступ», «Передавання даних») і дозвольте. Ще перевірте економію трафіку та VPN.", "Не удалось защищённо подключиться": "Не вдалося захищено підключитися", "Чаще всего на телефоне неверные дата или время. Включите «Дата и время сети» (автоматически) и нажмите «Повторить».": "Найчастіше на телефоні неправильні дата чи час. Увімкніть «Дата й час мережі» (автоматично) і натисніть «Повторити».", "Интернет слишком медленный": "Інтернет занадто повільний", "Поиск не успел ответить. Попробуйте ещё раз, лучше через Wi‑Fi.": "Пошук не встиг відповісти. Спробуйте ще раз, краще через Wi‑Fi.", "Поиск картинок не ответил": "Пошук картинок не відповів", "Сервис поиска сейчас не отдаёт результаты. Найдите фото в Google — откроется браузер.": "Сервіс пошуку зараз не віддає результатів. Знайдіть фото в Google — відкриється браузер.", "Поиск не получился": "Пошук не вдався", "Попробуйте ещё раз или найдите фото в Google — откроется браузер.": "Спробуйте ще раз або знайдіть фото в Google — відкриється браузер.", "Ничего не нашлось": "Нічого не знайшлося", "По этому номеру картинок нет. Попробуйте Google или добавьте своё фото из галереи.": "За цим номером картинок немає. Спробуйте Google або додайте своє фото з галереї.", "Включить интернет": "Увімкнути інтернет", "Настройки Gearbin": "Налаштування Gearbin", "Дата и время": "Дата й час", "Настройки сети": "Налаштування мережі", "Искать в Google": "Шукати в Google", "Повторить": "Повторити", "Назад": "Назад", "Интернет": "Інтернет", "Разрешён — только для поиска фото и того, на какие трактора идёт деталь.": "Дозволено — лише для пошуку фото й того, на які трактори йде деталь.", "Выключен. Поиск фото попросит разрешения.": "Вимкнено. Пошук фото попросить дозволу.", "Выключить": "Вимкнути", "Интернет разрешён": "Інтернет дозволено", "Интернет выключен": "Інтернет вимкнено"});
+Object.assign(EN, {"Заполните название.": "Enter a name.", "Без артикула": "No part number", "Добавятся по названию. Можно уточнить — например, дописать марку масла после названия.": "They are added by name. You can be more specific — for example, add the oil brand after the name.", "Разрешить доступ к интернету?": "Allow internet access?", "Gearbin выходит в интернет только по вашей кнопке — найти фото детали или на какие трактора она идёт. В поиск (Bing, DuckDuckGo) уходит номер или название детали — и больше ничего.": "Gearbin goes online only when you press a button — to find a part photo or which tractors it fits. Only the part number or name is sent to search (Bing, DuckDuckGo).", "База остаётся на телефоне. Выключить можно в Настройках.": "Your database stays on the phone. You can turn this off in Settings.", "Не сейчас": "Not now", "Разрешить": "Allow", "Нет подключения к интернету": "No internet connection", "Телефон сейчас не в сети. Включите Wi‑Fi или мобильные данные и нажмите «Повторить».": "The phone is offline. Turn on Wi‑Fi or mobile data and tap Retry.", "Gearbin не может выйти в интернет": "Gearbin cannot reach the internet", "Телефон в сети, но приложению закрыт доступ. Откройте настройки Gearbin → «Мобильные данные и Wi‑Fi» (или «Сетевой доступ», «Передача данных») и разрешите. Ещё проверьте экономию трафика и VPN.": "The phone is online, but this app is blocked. Open Gearbin settings → Mobile data & Wi‑Fi (or Network access, Data usage) and allow it. Also check Data saver and VPN.", "Не удалось защищённо подключиться": "Secure connection failed", "Чаще всего на телефоне неверные дата или время. Включите «Дата и время сети» (автоматически) и нажмите «Повторить».": "Most often the phone has the wrong date or time. Turn on automatic date and time, then tap Retry.", "Интернет слишком медленный": "The connection is too slow", "Поиск не успел ответить. Попробуйте ещё раз, лучше через Wi‑Fi.": "The search did not answer in time. Try again, preferably on Wi‑Fi.", "Поиск картинок не ответил": "Image search did not answer", "Сервис поиска сейчас не отдаёт результаты. Найдите фото в Google — откроется браузер.": "The search service is not returning results right now. Find the photo in Google — the browser will open.", "Поиск не получился": "Search failed", "Попробуйте ещё раз или найдите фото в Google — откроется браузер.": "Try again or find the photo in Google — the browser will open.", "Ничего не нашлось": "Nothing found", "По этому номеру картинок нет. Попробуйте Google или добавьте своё фото из галереи.": "No pictures for this number. Try Google or add your own photo from the gallery.", "Включить интернет": "Turn on internet", "Настройки Gearbin": "Gearbin settings", "Дата и время": "Date & time", "Настройки сети": "Network settings", "Искать в Google": "Search Google", "Повторить": "Retry", "Назад": "Back", "Интернет": "Internet", "Разрешён — только для поиска фото и того, на какие трактора идёт деталь.": "Allowed — only to find part photos and which tractors a part fits.", "Выключен. Поиск фото попросит разрешения.": "Off. Photo search will ask for permission.", "Выключить": "Turn off", "Интернет разрешён": "Internet allowed", "Интернет выключен": "Internet turned off"});
+Object.assign(UK, {"База хранится только на этом телефоне и зашифрована вашим паролем. В интернет уходит только номер детали — когда вы ищете фото или совместимость.": "База зберігається лише на цьому телефоні й зашифрована вашим паролем. В інтернет іде лише номер деталі — коли ви шукаєте фото або сумісність."});
+Object.assign(EN, {"База хранится только на этом телефоне и зашифрована вашим паролем. В интернет уходит только номер детали — когда вы ищете фото или совместимость.": "The database is stored only on this phone, encrypted with your password. Only a part number goes online — when you search for a photo or compatibility."});
+Object.assign(UK, {"Сканировать номер": "Сканувати номер", "Наведите рамку на номер или штрихкод. Штрихкод читается сам, номер текстом — кнопкой «Распознать».": "Наведіть рамку на номер або штрихкод. Штрихкод читається сам, номер текстом — кнопкою «Розпізнати».", "Из фото": "З фото", "Фонарик": "Ліхтарик", "Распознать": "Розпізнати", "Номер": "Номер", "Номер не найден": "Номер не знайдено", "уже в базе:": "вже в базі:", "Ещё раз": "Ще раз", "Подставить": "Вставити", "Распознаю…": "Розпізнаю…", "Загружаю распознавание…": "Завантажую розпізнавання…", "Подойдите ближе, чтобы номер был крупно и в рамке, или включите фонарик.": "Підійдіть ближче, щоб номер був великим і в рамці, або ввімкніть ліхтарик.", "Не удалось распознать.": "Не вдалося розпізнати.", "Камера недоступна. Разрешите Gearbin доступ к камере в настройках телефона или выберите фото.": "Камера недоступна. Дозвольте Gearbin доступ до камери в налаштуваннях телефону або виберіть фото.", "Открытые компоненты": "Відкриті компоненти", "Распознавание не запустилось.": "Розпізнавання не запустилося.", "Проверьте номер и нажмите «Подставить».": "Перевірте номер і натисніть «Вставити».", "Закрыть": "Закрити", "Номер — в рамку, одной строкой. Штрихкод читается сам.": "Номер — у рамку, одним рядком. Штрихкод читається сам."});
+Object.assign(EN, {"Сканировать номер": "Scan number", "Наведите рамку на номер или штрихкод. Штрихкод читается сам, номер текстом — кнопкой «Распознать».": "Put the number or barcode inside the frame. Barcodes are read automatically; for printed text tap «Read».", "Из фото": "From photo", "Фонарик": "Torch", "Распознать": "Read", "Номер": "Number", "Номер не найден": "No number found", "уже в базе:": "already in catalog:", "Ещё раз": "Try again", "Подставить": "Use it", "Распознаю…": "Reading…", "Загружаю распознавание…": "Loading the reader…", "Подойдите ближе, чтобы номер был крупно и в рамке, или включите фонарик.": "Move closer so the number is large and inside the frame, or turn on the torch.", "Не удалось распознать.": "Could not read it.", "Камера недоступна. Разрешите Gearbin доступ к камере в настройках телефона или выберите фото.": "Camera unavailable. Allow Gearbin to use the camera in phone settings, or choose a photo.", "Открытые компоненты": "Open-source components", "Распознавание не запустилось.": "The reader did not start.", "Проверьте номер и нажмите «Подставить».": "Check the number and tap «Use it».", "Закрыть": "Close", "Номер — в рамку, одной строкой. Штрихкод читается сам.": "Put the number in the frame on one line. Barcodes are read automatically."});
+Object.assign(UK, {"13 цифр под полосками (EAN). Это код товара в магазине, а не номер детали — сканируйте номер, напечатанный рядом.": "13 цифр під смужками (EAN). Це код товару в магазині, а не номер деталі — скануйте номер, надрукований поруч.", "6–8 цифр, буква M и 1–2 цифры": "6–8 цифр, літера M і 1–2 цифри", "8 цифр, у Deutz часто с 0 в начале": "8 цифр, у Deutz часто з 0 на початку", "8 цифр: так пишут номера Deutz и старые номера Valtra": "8 цифр: так пишуть номери Deutz і старі номери Valtra", "ACP, ACW, ACX… и 7 цифр": "ACP, ACW, ACX… і 7 цифр", "AGCO: ACP, ACW, ACX… и 7 цифр": "AGCO: ACP, ACW, ACX… і 7 цифр", "Fendt: буква и 12 цифр": "Fendt: літера і 12 цифр", "Massey Ferguson: цифры, буква M и 1–2 цифры": "Massey Ferguson: цифри, літера M і 1–2 цифри", "Valtra / AGCO Power: V и 9 цифр": "Valtra / AGCO Power: V і 9 цифр", "Буква и цифры — похоже на номер детали": "Літера і цифри — схоже на номер деталі", "Вкладка пустая": "Вкладка порожня", "Вкладка удалена": "Вкладку видалено", "Во вкладку": "У вкладку", "Во вкладку…": "У вкладку…", "Всё равно подставить": "Все одно вставити", "Где хранится": "Де зберігається", "Да, подставить": "Так, вставити", "Для чего вкладка": "Для чого вкладка", "Добавить во вкладку": "Додати у вкладку", "Добавлено": "Додано", "Добавлено во вкладку": "Додано у вкладку", "Заказ": "Замовлення", "Заказ (закупка)": "Замовлення (закупівля)", "Исправить": "Виправити", "Как в телефоне": "Як у телефоні", "Как выглядят номера деталей AGCO": "Як виглядають номери деталей AGCO", "Кол-во": "К-сть", "Количество во вкладке": "Кількість у вкладці", "Комментарий": "Коментар", "На складе": "На складі", "Нажмите «Добавить» или откройте деталь в каталоге и выберите «Во вкладку».": "Натисніть «Додати» або відкрийте деталь у каталозі й виберіть «У вкладку».", "Найден только штрихкод товара. Наведите рамку на номер, напечатанный на этикетке.": "Знайдено лише штрихкод товару. Наведіть рамку на номер, надрукований на етикетці.", "Напишите название вкладки.": "Напишіть назву вкладки.", "Например: Трактор Петренко": "Наприклад: Трактор Петренка", "Не похоже ни на один формат AGCO — проверьте по этикетке": "Не схоже на жоден формат AGCO — перевірте за етикеткою", "Не уверен": "Не впевнений", "Новой детали нет в каталоге — создать": "Нової деталі немає в каталозі — створити", "Открыть карточку детали": "Відкрити картку деталі", "Оформление": "Оформлення", "Поиск по названию или номеру": "Пошук за назвою або номером", "Покупатель": "Покупець", "Поставщик": "Постачальник", "Похоже на штрихкод товара (EAN-13), а не на номер детали": "Схоже на штрихкод товару (EAN-13), а не на номер деталі", "Примечание": "Примітка", "Продажа (реализация)": "Продаж (реалізація)", "Светлое": "Світле", "Своих вкладок пока нет.": "Своїх вкладок поки немає.", "Своя вкладка": "Своя вкладка", "Сканировать ещё раз": "Сканувати ще раз", "Сумма": "Сума", "Точно убрать?": "Точно прибрати?", "Точно удалить? Детали в каталоге останутся.": "Точно видалити? Деталі в каталозі залишаться.", "Тёмное": "Темне", "Убрано из вкладки": "Прибрано з вкладки", "Убрать из вкладки": "Прибрати з вкладки", "Удалить вкладку": "Видалити вкладку", "Хранение": "Зберігання", "Цена за единицу": "Ціна за одиницю", "Штрихкод товара": "Штрихкод товару", "Штрихкод товара (EAN) — это не номер детали": "Штрихкод товару (EAN) — це не номер деталі", "Это номер детали?": "Це номер деталі?", "Это штрихкод товара, а не номер детали. Наведите рамку на номер и нажмите круглую кнопку.": "Це штрихкод товару, а не номер деталі. Наведіть рамку на номер і натисніть круглу кнопку.", "буква (F, G, H, X) и 12 цифр, на этикетке бывает с пробелами или точками": "літера (F, G, H, X) і 12 цифр, на етикетці буває з пробілами або крапками", "буква V и 9 цифр": "літера V і 9 цифр", "старые Valtra": "старі Valtra", "Ремонт": "Ремонт", "Продажа": "Продаж", "Другое": "Інше", "Клиент": "Клієнт", "Новая вкладка": "Нова вкладка", "Вкладка": "Вкладка", "Создать": "Створити", "Вкладка создана": "Вкладку створено", "Добавить": "Додати", "В Excel": "В Excel", "Техника": "Техніка"});
+Object.assign(EN, {"13 цифр под полосками (EAN). Это код товара в магазине, а не номер детали — сканируйте номер, напечатанный рядом.": "13 digits under the bars (EAN). It is a shop product code, not a part number — scan the number printed next to it.", "6–8 цифр, буква M и 1–2 цифры": "6–8 digits, the letter M and 1–2 digits", "8 цифр, у Deutz часто с 0 в начале": "8 digits, Deutz often starting with 0", "8 цифр: так пишут номера Deutz и старые номера Valtra": "8 digits: the way Deutz and older Valtra numbers look", "ACP, ACW, ACX… и 7 цифр": "ACP, ACW, ACX… and 7 digits", "AGCO: ACP, ACW, ACX… и 7 цифр": "AGCO: ACP, ACW, ACX… and 7 digits", "Fendt: буква и 12 цифр": "Fendt: a letter and 12 digits", "Massey Ferguson: цифры, буква M и 1–2 цифры": "Massey Ferguson: digits, the letter M and 1–2 digits", "Valtra / AGCO Power: V и 9 цифр": "Valtra / AGCO Power: V and 9 digits", "Буква и цифры — похоже на номер детали": "A letter and digits — looks like a part number", "Вкладка пустая": "The tab is empty", "Вкладка удалена": "Tab deleted", "Во вкладку": "To a tab", "Во вкладку…": "To a tab…", "Всё равно подставить": "Use it anyway", "Где хранится": "Where it is stored", "Да, подставить": "Yes, use it", "Для чего вкладка": "What the tab is for", "Добавить во вкладку": "Add to the tab", "Добавлено": "Added", "Добавлено во вкладку": "Added to the tab", "Заказ": "Order", "Заказ (закупка)": "Order (purchase)", "Исправить": "Correct it", "Как в телефоне": "As the phone", "Как выглядят номера деталей AGCO": "What AGCO part numbers look like", "Кол-во": "Qty", "Количество во вкладке": "Quantity in this tab", "Комментарий": "Comment", "На складе": "In stock", "Нажмите «Добавить» или откройте деталь в каталоге и выберите «Во вкладку».": "Tap «Add», or open a part in the catalog and choose «To a tab».", "Найден только штрихкод товара. Наведите рамку на номер, напечатанный на этикетке.": "Only a product barcode was found. Put the frame on the number printed on the label.", "Напишите название вкладки.": "Type a name for the tab.", "Например: Трактор Петренко": "For example: Petrenko's tractor", "Не похоже ни на один формат AGCO — проверьте по этикетке": "Matches no AGCO format — check it against the label", "Не уверен": "Not sure", "Новой детали нет в каталоге — создать": "Part not in the catalog yet — create it", "Открыть карточку детали": "Open the part card", "Оформление": "Appearance", "Поиск по названию или номеру": "Search by name or number", "Покупатель": "Buyer", "Поставщик": "Supplier", "Похоже на штрихкод товара (EAN-13), а не на номер детали": "Looks like a product barcode (EAN-13), not a part number", "Примечание": "Note", "Продажа (реализация)": "Sale", "Светлое": "Light", "Своих вкладок пока нет.": "No tabs of your own yet.", "Своя вкладка": "Own tab", "Сканировать ещё раз": "Scan again", "Сумма": "Sum", "Точно убрать?": "Remove for sure?", "Точно удалить? Детали в каталоге останутся.": "Delete for sure? The parts stay in the catalog.", "Тёмное": "Dark", "Убрано из вкладки": "Removed from the tab", "Убрать из вкладки": "Remove from the tab", "Удалить вкладку": "Delete the tab", "Хранение": "Storage", "Цена за единицу": "Price per unit", "Штрихкод товара": "Product barcode", "Штрихкод товара (EAN) — это не номер детали": "Product barcode (EAN) — not a part number", "Это номер детали?": "Is this the part number?", "Это штрихкод товара, а не номер детали. Наведите рамку на номер и нажмите круглую кнопку.": "This is a product barcode, not a part number. Put the frame on the number and tap the round button.", "буква (F, G, H, X) и 12 цифр, на этикетке бывает с пробелами или точками": "a letter (F, G, H, X) and 12 digits, sometimes printed with spaces or dots", "буква V и 9 цифр": "the letter V and 9 digits", "старые Valtra": "older Valtra", "Ремонт": "Repair", "Продажа": "Sale", "Другое": "Other", "Клиент": "Customer", "Новая вкладка": "New tab", "Вкладка": "Tab", "Создать": "Create", "Вкладка создана": "Tab created", "Добавить": "Add", "В Excel": "To Excel", "Техника": "Machine"});
+const T = (s) => (lang === 'uk' ? UK : lang === 'en' ? EN : {})[s] || s;
+
+/* ================= helpers ================= */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v) => { const n = parseFloat(String(v ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.')); return isFinite(n) ? n : 0; };  // '1 250,5' -> 1250.5
+const fmt = (n) => String(Math.round((n || 0) * 1000) / 1000).replace('.', lang === 'en' ? '.' : ',');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const keyOf = (n) => String(n).trim().toLowerCase();
+const nameKey = (t) => String(t ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+/* The card for a file row: by part number; a row without one (oil, water, sealant) by its name.
+   A card renamed by adding words after the name ("Масло моторне" -> "Масло моторне Titan 10W-40") still matches. */
+function findLocal(number, name, parts = db.parts) {
+  if (String(number ?? '').trim()) { const k = keyOf(number); return parts.find((p) => p.number && keyOf(p.number) === k) || null; }
+  const k = nameKey(name); if (!k) return null;
+  const loose = parts.filter((p) => !String(p.number ?? '').trim());
+  const exact = loose.find((p) => nameKey(p.name) === k); if (exact) return exact;
+  const longer = loose.filter((p) => nameKey(p.name).startsWith(k + ' '));
+  return longer.length === 1 ? longer[0] : null;
+}
+const BRANDS = ['Fendt', 'Massey Ferguson', 'Valtra', 'John Deere', 'CLAAS', 'New Holland', 'Case IH', 'Deutz-Fahr', 'МТЗ'];
+const LOW = 1;
+let toastTimer;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 3000); }
+const ICON = {
+  camera: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/><path d="M2 4v3M2 4h3M22 4v3M22 4h-3" stroke-width="1.6"/></svg>',
+  grid: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
+  box: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z" opacity=".55"/><path d="M12 12l9-5v10l-9 5z"/></svg>',
+  chart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>',
+  gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+  part: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
+  doc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" opacity=".55"/><path d="M8 11h8v2H8zM8 15h8v2H8zM13 2v6h6"/></svg>',
+  camera: '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>'
+};
+const TABS = [['catalog', 'Каталог', 'grid', '#007aff'], ['stock', 'Склад', 'box', '#248a3d'], ['reports', 'Отчёты', 'chart', '#ff9500'], ['docs', 'Документы', 'doc', '#af52de'], ['settings', 'Настройки', 'gear', '#8e8e93']];
+
+/* ================= encrypted storage (IndexedDB + AES-GCM) ================= */
+const idb = new Promise((ok, fail) => { const r = indexedDB.open('agroparts', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error); });
+async function kv(mode, fn) { const db = await idb; return new Promise((ok, fail) => { const tx = db.transaction('kv', mode), st = tx.objectStore('kv'), req = fn(st); tx.oncomplete = () => ok(req && req.result); tx.onerror = () => fail(tx.error); }); }
+const kget = (k) => kv('readonly', (s) => s.get(k));
+const kset = (k, v) => kv('readwrite', (s) => s.put(v, k));
+const kdel = (k) => kv('readwrite', (s) => s.delete(k));
+const kkeys = () => kv('readonly', (s) => s.getAllKeys());
+const enc = new TextEncoder(), dec = new TextDecoder();
+async function pwKey(pw, salt) { const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+async function seal(key, bytes) { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv, ct: new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes)) }; }
+const open = async (key, box) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.iv }, key, box.ct));
+let master = null, rawMaster = null;
+let db = { parts: [], history: [], docs: [] };
+async function persist() { await kset('data', await seal(master, enc.encode(JSON.stringify(db)))); }
+async function savePhoto(id, dataUrl) { await kset('photo:' + id, await seal(master, enc.encode(dataUrl))); }
+const photoCache = {};
+async function loadPhoto(id) { if (!id) return null; if (photoCache[id]) return photoCache[id]; const box = await kget('photo:' + id); if (!box) return null; return (photoCache[id] = dec.decode(await open(master, box))); }
+async function createVault(pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  rawMaster = crypto.getRandomValues(new Uint8Array(32));
+  master = await crypto.subtle.importKey('raw', rawMaster, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  await kset('salt', salt); await kset('wrapped', await seal(await pwKey(pw, salt), rawMaster));
+  db = { parts: [], history: [], docs: [] }; await persist();
+}
+async function unlock(pw) {
+  const salt = await kget('salt'), wrapped = await kget('wrapped');
+  rawMaster = await open(await pwKey(pw, salt), wrapped);
+  master = await crypto.subtle.importKey('raw', rawMaster, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const box = await kget('data');
+  db = box ? JSON.parse(dec.decode(await open(master, box))) : { parts: [], history: [] };
+  db.parts = db.parts || []; db.history = db.history || []; db.docs = db.docs || []; db.openTabs = (db.openTabs || []).filter((u) => db.docs.some((d) => d.uid === u)); docTab = '';
+}
+function lockNow() { master = null; rawMaster = null; db = { parts: [], history: [], docs: [] }; for (const k in photoCache) delete photoCache[k]; closeSheet(); showLogin(); }
+
+/* ================= login ================= */
+let creating = false;
+async function showLogin() {
+  $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+  creating = !(await kget('wrapped'));
+  $('pw1').placeholder = T(creating ? 'Придумайте пароль' : 'Пароль');
+  $('pw2').placeholder = T('Повторите пароль');
+  $('pw2').classList.toggle('hidden', !creating);
+  $('loginBtn').textContent = T(creating ? 'Создать' : 'Войти');
+  $('loginErr').textContent = creating ? T('Пароль защищает базу. Если его забыть, данные не открыть.') : '';
+  $('loginErr').style.color = creating ? 'var(--muted)' : '';
+  $('pw1').value = ''; $('pw2').value = '';
+  $('loginLangs').innerHTML = [['uk', 'UA'], ['ru', 'RU'], ['en', 'EN']].map(([c, l]) => `<button data-lang="${c}" aria-pressed="${lang === c}">${l}</button>`).join('');
+}
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pw = $('pw1').value, err = $('loginErr');
+  err.style.color = '';
+  if (pw.length < 4) { err.textContent = T('Минимум 4 символа'); return; }
+  $('loginBtn').disabled = true;
+  try {
+    if (creating) { if (pw !== $('pw2').value) { err.textContent = T('Пароли не совпадают'); return; } await createVault(pw); }
+    else await unlock(pw);
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden'); go('catalog');
+  } catch (x) { err.textContent = T('Неверный пароль'); }
+  finally { $('loginBtn').disabled = false; }
+});
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (!b) return; setLang(b.dataset.lang); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-themeset]'); if (!b) return; setTheme(b.dataset.themeset); document.querySelectorAll('[data-themeset]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
+function setLang(code) { lang = code; try { localStorage.setItem('ap.lang', code); } catch (e) {} document.documentElement.lang = code === 'uk' ? 'uk' : code; if (master) { renderChrome(); render(); } else showLogin(); }
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else if (master && hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) lockNow(); });
+
+/* ================= app chrome ================= */
+let tab = 'catalog', quick = 'all', brand = '', query = '', docTab = '';
+function renderChrome() {
+  $('tabs').innerHTML = TABS.map(([id, label, icon, color]) => `<button data-tab="${id}" ${tab === id ? 'aria-current="page"' : ''}><span style="background:${color}">${ICON[icon]}</span><em class="tl${T(label).length > 9 ? ' long' : ''}">${esc(T(label))}</em></button>`).join('');
+  $('title').textContent = T(TABS.find((t) => t[0] === tab)[1]);
+  const inStock = db.parts.filter((p) => p.qty > 0).length;
+  $('subtitle').textContent = `${db.parts.length} ${T('деталей')} · ${inStock} ${T('на складе')}`;
+  $('q').placeholder = T('Поиск: название или артикул');
+  $('lockBtn').setAttribute('aria-label', T('Заблокировать')); $('moreBtn').setAttribute('aria-label', T('Ещё'));
+  const searchable = tab === 'catalog' || tab === 'stock';
+  $('searchBox').classList.toggle('hidden', !searchable); $('moreBtn').classList.toggle('hidden', tab !== 'catalog');
+  $('fab').classList.toggle('hidden', tab !== 'catalog');
+  let chips = [];
+  if (tab === 'catalog') {
+    chips = [['all', 'Все'], ['used', 'Б/У'], ['low', 'Заканчивается'], ['none', 'Нет в наличии']].map(([k, l]) => `<button class="chip" data-quick="${k}" aria-pressed="${quick === k}">${esc(T(l))}</button>`);
+    const brands = [...new Set(db.parts.map((p) => p.brand).filter(Boolean))].sort();
+    if (brands.length > 1) chips.push(...brands.map((b) => `<button class="chip" data-brand="${esc(b)}" aria-pressed="${brand === b}">${esc(b)}</button>`));
+  } else if (tab === 'stock') {
+    chips = [['all', 'Есть на складе'], ['low', 'Заканчивается'], ['none', 'Нет в наличии']].map(([k, l]) => `<button class="chip" data-quick="${k}" aria-pressed="${quick === k}">${esc(T(l))}</button>`);
+  }
+  if (tab === 'catalog' && docTab) chips = [];
+  $('chips').innerHTML = chips.join(''); $('chips').classList.toggle('hidden', !chips.length);
+  renderFileTabs();
+}
+function go(t) { tab = t; quick = 'all'; brand = ''; query = ''; $('q').value = ''; renderChrome(); render(); window.scrollTo(0, 0); }
+function matches(p) {
+  const q = query.trim().toLowerCase();
+  return !q || [p.number, p.name, p.brand, p.engine, p.place, p.notes, p.compat].join(' ').toLowerCase().includes(q);
+}
+const state = (p) => (p.qty || 0) <= 0 ? 'zero' : p.qty <= LOW ? 'low' : '';
+function rowHtml(p) {
+  const st = state(p);
+  const meta = [p.place, p.brand, p.condition === 'used' ? T('Б/У') + (p.wear ? ' ' + p.wear : '') : '', p.notes].filter(Boolean).join(' · ');
+  return `<button class="row" data-part="${esc(p.id)}">
+    ${p.photo ? `<img class="thumb" data-photo="${esc(p.photo)}" alt="">` : `<span class="thumb">${ICON.part}</span>`}
+    <span><b>${esc(p.name)}${p.condition === 'used' ? `<span class="tag">${esc(T('Б/У'))}</span>` : ''}</b><span class="num">${p.number ? esc(p.number) : `<i style="font-style:normal;opacity:.7">${esc(T('без артикула'))}</i>`}</span>${meta ? `<span class="meta" style="display:block">${esc(meta)}</span>` : ''}</span>
+    <span class="qty ${st}"><strong>${esc(fmt(p.qty))}</strong><span>${esc(T(p.unit || 'шт.'))}</span></span></button>`;
+}
+async function fillThumbs(root) { for (const img of root.querySelectorAll('img[data-photo]')) { const src = await loadPhoto(img.dataset.photo); if (src) img.src = src; } }
+
+/* ================= views ================= */
+function render() {
+  renderChrome();
+  const v = $('view');
+  if (tab === 'catalog' && docTab) {
+    const d = db.docs.find((x) => x.uid === docTab);
+    if (d) { if (d.own) renderOwnTab(v, d); else renderDocTab(v, d); return; }
+    docTab = '';
+  }
+  if (tab === 'catalog') {
+    let list = db.parts.filter(matches).filter((p) => quick === 'used' ? p.condition === 'used' : quick === 'low' ? state(p) === 'low' : quick === 'none' ? state(p) === 'zero' : true).filter((p) => !brand || p.brand === brand).sort((a, b) => a.name.localeCompare(b.name));
+    if (!db.parts.length) { v.innerHTML = `<div class="empty glass"><div style="color:var(--blue)">${ICON.camera}</div><h2>${esc(T('Каталог пуст'))}</h2><p>${esc(T('Добавьте деталь вручную или загрузите Excel: корзину дилера, дефектный акт или свою таблицу.'))}</p><div style="display:grid;gap:10px;max-width:340px;margin:0 auto"><button class="btn primary" data-act="import">${esc(T('Импорт из Excel'))}</button><button class="btn" data-act="add">${esc(T('Добавить деталь'))}</button></div></div>`; return; }
+    const lim = 300;
+    v.innerHTML = list.length ? `<div class="list">${list.slice(0, lim).map(rowHtml).join('')}</div>${list.length > lim ? `<p class="more">${esc(T('Показаны первые'))} ${lim} ${esc(T('из'))} ${list.length}. ${esc(T('Уточните поиск.'))}</p>` : ''}` : `<p class="more">${esc(T('Ничего не нашлось.'))}</p>`;
+    fillThumbs(v);
+  } else if (tab === 'stock') {
+    const list = db.parts.filter(matches).filter((p) => quick === 'low' ? state(p) === 'low' : quick === 'none' ? state(p) === 'zero' : p.qty > 0).sort((a, b) => (a.place || '~').localeCompare(b.place || '~') || a.name.localeCompare(b.name));
+    const units = db.parts.reduce((s, p) => s + Math.max(0, p.qty || 0), 0);
+    v.innerHTML = `<div class="tiles"><div class="tile glass"><b>${db.parts.filter((p) => p.qty > 0).length}</b><span>${esc(T('Позиций'))}</span></div><div class="tile glass"><b>${esc(fmt(units))}</b><span>${esc(T('Штук всего'))}</span></div></div>` +
+      (list.length ? `<div class="list">${list.slice(0, 300).map(rowHtml).join('')}</div>` : `<p class="more">${esc(T('Ничего не нашлось.'))}</p>`);
+    fillThumbs(v);
+  } else if (tab === 'reports') {
+    const all = db.parts.length, low = db.parts.filter((p) => state(p) === 'low').length, none = db.parts.filter((p) => state(p) === 'zero').length, used = db.parts.filter((p) => p.condition === 'used').length;
+    const units = db.parts.reduce((s, p) => s + Math.max(0, p.qty || 0), 0);
+    const by = {}; db.parts.forEach((p) => { const b = p.brand || T('Без бренда'); by[b] = (by[b] || 0) + 1; });
+    const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 8), max = top.length ? top[0][1] : 1;
+    const name = (id) => (db.parts.find((p) => p.id === id) || {}).name || '—';
+    v.innerHTML = `<div class="tiles">
+      <button class="tile glass" data-goto="catalog:all"><b>${all}</b><span>${esc(T('Деталей'))}</span></button>
+      <button class="tile glass" data-goto="stock:all"><b>${esc(fmt(units))}</b><span>${esc(T('Штук всего'))}</span></button>
+      <button class="tile glass" data-goto="catalog:low"><b style="color:var(--orange)">${low}</b><span>${esc(T('Мало на складе'))}</span></button>
+      <button class="tile glass" data-goto="catalog:none"><b style="color:var(--gray)">${none}</b><span>${esc(T('Нет на складе'))}</span></button>
+      <button class="tile glass" data-goto="catalog:used"><b>${used}</b><span>${esc(T('Б/У'))}</span></button></div>
+      <div class="card glass"><h3><i style="background:#007aff">${ICON.grid}</i>${esc(T('По брендам'))}</h3><div class="bars">${top.map(([b, n]) => `<div><span>${esc(b)}</span><s style="width:${Math.max(4, n / max * 100)}%"></s><em>${n}</em></div>`).join('') || `<p class="note">${esc(T('Каталог пуст'))}</p>`}</div></div>
+      <div class="card glass"><h3><i style="background:#ff9500">${ICON.chart}</i>${esc(T('Последние движения'))}</h3><div class="hist">${db.history.slice(-30).reverse().map((h) => `<div><span>${esc(name(h.part))}</span><b style="color:${h.qty < 0 ? 'var(--red)' : 'var(--green)'}">${h.qty > 0 ? '+' : ''}${esc(fmt(h.qty))}</b><small>${esc(new Date(h.t).toLocaleString(lang === 'en' ? 'en-GB' : lang === 'uk' ? 'uk-UA' : 'ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))} · ${esc(T(h.kind))}${h.note ? ' · ' + esc(h.note) : ''}</small></div>`).join('') || `<p class="note">${esc(T('Движений пока нет.'))}</p>`}</div></div>`;
+  } else if (tab === 'docs') {
+    renderDocs(v);
+  } else {
+    const ver = window.Android && Android.version ? Android.version() : '1.0.8';
+    v.innerHTML = `<div class="card glass"><h3>${esc(T('Оформление'))}</h3><div class="seg">${[['system', 'Как в телефоне'], ['light', 'Светлое'], ['dark', 'Тёмное']].map(([c, l]) => `<button data-themeset="${c}" aria-pressed="${themePref() === c}">${esc(T(l))}</button>`).join('')}</div></div>
+      <div class="card glass"><h3>${esc(T('Язык'))}</h3><div class="seg">${[['uk', 'Українська'], ['ru', 'Русский'], ['en', 'English']].map(([c, l]) => `<button data-lang="${c}" aria-pressed="${lang === c}">${l}</button>`).join('')}</div></div>
+      <div class="card glass"><h3><i style="background:#007aff">${ICON.grid}</i>${esc(T('Данные'))}</h3><div class="set"><button class="btn" data-act="import">${esc(T('Импорт из Excel'))}</button><button class="btn" data-act="export">${esc(T('Экспорт в Excel'))}</button><button class="btn" data-act="backup">${esc(T('Резервная копия'))}</button><button class="btn" data-act="restore">${esc(T('Восстановить из копии'))}</button></div></div>
+      <div class="card glass"><h3><i style="background:#30b0c7">${ICON.doc}</i>${esc(T('Перенос ПК ↔ телефон'))}</h3><p class="note">${esc(T('Детали, остатки, фото и документы в одном файле с паролем. На компьютере: Настройки → Перенос ПК ↔ телефон.'))}</p><div class="set"><button class="btn" data-act="toPc">${esc(T('Перенос на компьютер'))}</button><button class="btn" data-act="fromPc">${esc(T('Перенос с компьютера'))}</button></div></div>
+      <div class="card glass"><h3><i style="background:#248a3d">${ICON.box}</i>${esc(T('Безопасность'))}</h3><div class="set"><button class="btn" data-act="password">${esc(T('Сменить пароль'))}</button><button class="btn" data-act="lock">${esc(T('Заблокировать'))}</button></div></div>
+      <div class="card glass"><h3><i style="background:#007aff">${ICON.gear}</i>${esc(T('Интернет'))}</h3><p class="note">${esc(T(netAllowed() ? 'Разрешён — только для поиска фото и того, на какие трактора идёт деталь.' : 'Выключен. Поиск фото попросит разрешения.'))}</p><div class="set"><button class="btn" data-act="net">${esc(T(netAllowed() ? 'Выключить' : 'Разрешить'))}</button></div></div>
+      <div class="card glass"><h3><i style="background:#8e8e93">${ICON.gear}</i>${esc(T('О программе'))}</h3><p class="note">Gearbin · ${esc(T('Версия'))} ${esc(ver)}<br>${esc(T('Полная версия — программа Gearbin для Windows.'))}<br><br>${esc(T('База хранится только на этом телефоне и зашифрована вашим паролем. В интернет уходит только номер детали — когда вы ищете фото или совместимость.'))}</p><button class="btn wide" data-act="licenses" style="margin-top:10px">${esc(T('Открытые компоненты'))}</button></div>`;
+  }
+}
+
+/* ================= sheets ================= */
+function openSheet(html, ready) { $('sheet').innerHTML = '<div class="grab"></div>' + html; $('shade').classList.remove('hidden'); $('sheet').scrollTop = 0; if (ready) ready($('sheet')); }
+function closeSheet() { $('shade').classList.add('hidden'); $('sheet').innerHTML = ''; }
+$('shade').addEventListener('click', (e) => { if (e.target === $('shade')) closeSheet(); });
+$('lightbox').addEventListener('click', () => $('lightbox').classList.add('hidden'));
+window.onAndroidBack = () => {
+  if ($('scanner')) { $('scanner')._close(); return true; }
+  if (!$('lightbox').classList.contains('hidden')) { $('lightbox').classList.add('hidden'); return true; }
+  if (!$('shade').classList.contains('hidden')) { closeSheet(); return true; }
+  if (master && tab !== 'catalog') { go('catalog'); return true; }
+  return false;
+};
+function log(part, qty, kind, note) { db.history.push({ t: Date.now(), part, qty, kind, note: note || '' }); if (db.history.length > 2000) db.history.splice(0, db.history.length - 2000); }
+
+async function showPart(p) {
+  const src = await loadPhoto(p.photo);
+  const facts = [['Серийный номер / артикул', p.number], ['Бренд техники', p.brand], ['Модель двигателя', p.engine], ['Состояние', p.condition === 'used' ? T('Б/У') + (p.wear ? ' · ' + p.wear : '') : T('Новое')], ['Место на складе', p.place], ['Подходит к', p.compat], ['Примечания', p.notes], ['Источник', p.source]].filter(([, v]) => v);
+  openSheet(`${src ? `<img class="photo" id="bigPhoto" src="${esc(src)}" alt="">` : `<button class="nophoto" data-act="findphoto">${ICON.camera}</button>`}
+    <h2 style="margin-top:12px">${esc(p.name)}</h2>
+    <div class="step"><button data-d="-1" aria-label="${esc(T('Списать'))}">−</button><input id="sQty" inputmode="decimal" value="${esc(fmt(p.qty))}" aria-label="${esc(T('Количество'))}"><button data-d="1" aria-label="${esc(T('Приход'))}">+</button></div>
+    <div class="grid2"><button class="btn green" id="pIn">${esc(T('Приход'))}</button><button class="btn" id="pOut">${esc(T('Списать'))}</button></div>
+    <div class="facts">${facts.map(([k, v]) => `<div><span>${esc(T(k))}</span><b style="font-weight:500;overflow-wrap:anywhere">${esc(v)}</b></div>`).join('')}</div>
+    <button class="btn wide" id="pTab" style="margin-top:10px">${esc(T('Во вкладку…'))}</button>
+    <div class="grid2"><button class="btn" id="pEdit">${esc(T('Изменить'))}</button><button class="btn" data-act="findphoto">${esc(T('Найти фото по номеру'))}</button></div>`, (s) => {
+    if (src) $('bigPhoto').addEventListener('click', () => { $('lightImg').src = src; $('lightbox').classList.remove('hidden'); });
+    s.querySelectorAll('.step button').forEach((b) => b.addEventListener('click', async () => {
+      const d = Number(b.dataset.d); if (d < 0 && p.qty <= 0) return;
+      p.qty = Math.max(0, (p.qty || 0) + d); log(p.id, d, d > 0 ? 'приход' : 'списание'); $('sQty').value = fmt(p.qty); await persist(); render();
+    }));
+    $('sQty').addEventListener('change', async () => { const n = Math.max(0, num($('sQty').value)); const d = n - (p.qty || 0); if (d) { p.qty = n; log(p.id, d, d > 0 ? 'приход' : 'списание'); await persist(); render(); } $('sQty').value = fmt(p.qty); });
+    $('pIn').addEventListener('click', () => move(p, 1));
+    $('pOut').addEventListener('click', () => move(p, -1));
+    $('pEdit').addEventListener('click', () => editPart(p));
+    $('pTab').addEventListener('click', () => toTabSheet(p));
+    s.querySelectorAll('[data-act=findphoto]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); findPhoto(p, () => showPart(p)); }));
+  });
+}
+function move(p, sign) {
+  const reasons = ['Продажа', 'Ремонт', 'Брак', 'Другое'];
+  openSheet(`<h2>${esc(T(sign > 0 ? 'Приход' : 'Списать'))}</h2><p class="sub">${esc(p.name)} · ${esc(p.number)} · ${esc(T('на складе'))}: ${esc(fmt(p.qty))}</p>
+    <label class="lbl">${esc(T('Сколько'))}</label><input class="in" id="mQty" inputmode="decimal" value="1">
+    ${sign < 0 ? `<label class="lbl">${esc(T('Причина'))}</label><select class="in" id="mWhy">${reasons.map((r) => `<option value="${esc(r)}">${esc(T(r))}</option>`).join('')}</select>` : ''}
+    <p class="err" id="mErr"></p><div class="grid2"><button class="btn" id="mCancel">${esc(T('Отмена'))}</button><button class="btn ${sign > 0 ? 'green' : 'primary'}" id="mGo">${esc(T(sign > 0 ? 'Приход' : 'Списать'))}</button></div>`, () => {
+    $('mCancel').addEventListener('click', () => showPart(p));
+    $('mGo').addEventListener('click', async () => {
+      const q = num($('mQty').value);
+      if (q <= 0) { $('mErr').textContent = T('Сколько') + '?'; return; }
+      if (sign < 0 && q > (p.qty || 0)) { $('mErr').textContent = `${T('на складе')}: ${fmt(p.qty)}`; return; }
+      p.qty = (p.qty || 0) + sign * q; log(p.id, sign * q, sign > 0 ? 'приход' : 'списание', sign < 0 ? T($('mWhy').value) : ''); await persist(); render(); toast(T('Сохранено')); showPart(p);
+    });
+  });
+}
+function editPart(p, onSaved) {  // onSaved(part): for a part made from an own tab
+  const isNew = !p;
+  const d = p ? { ...p } : { name: '', number: '', brand: 'Fendt', engine: '', condition: 'new', wear: '', qty: 1, unit: 'шт.', place: '', notes: '' };
+  openSheet(`<h2>${esc(T(isNew ? 'Новая деталь' : 'Изменить деталь'))}</h2>
+    <label class="lbl">${esc(T('Название'))} *</label><input class="in" id="fName" value="${esc(d.name)}" autocomplete="off">
+    <label class="lbl">${esc(T('Серийный номер / артикул'))}</label><div class="inrow"><input class="in" id="fNum" value="${esc(d.number)}" autocomplete="off" autocapitalize="characters"><button type="button" class="btn scanbtn" id="fScan" aria-label="${esc(T('Сканировать номер'))}" title="${esc(T('Сканировать номер'))}">${ICON.camera}</button></div>
+    <label class="lbl">${esc(T('Бренд техники'))}</label><input class="in" id="fBrand" value="${esc(d.brand)}" list="brandList"><datalist id="brandList">${BRANDS.map((b) => `<option>${esc(b)}</option>`).join('')}</datalist>
+    <label class="lbl">${esc(T('Модель двигателя'))}</label><input class="in" id="fEngine" value="${esc(d.engine)}">
+    <label class="lbl">${esc(T('Состояние'))}</label><div class="seg" style="grid-template-columns:1fr 1fr"><button type="button" data-cond="new" aria-pressed="${d.condition !== 'used'}">${esc(T('Новое'))}</button><button type="button" data-cond="used" aria-pressed="${d.condition === 'used'}">${esc(T('Б/У'))}</button></div>
+    <div id="wearBox" class="${d.condition === 'used' ? '' : 'hidden'}"><label class="lbl">${esc(T('Моточасы / возраст'))}</label><input class="in" id="fWear" value="${esc(d.wear)}"></div>
+    ${isNew ? `<label class="lbl">${esc(T('Количество'))}</label><input class="in" id="fQty" inputmode="decimal" value="${esc(fmt(d.qty))}">` : ''}
+    <label class="lbl">${esc(T('Место на складе'))}</label><input class="in" id="fPlace" value="${esc(d.place)}">
+    <label class="lbl">${esc(T('Примечания'))}</label><textarea class="in" id="fNotes" rows="2">${esc(d.notes)}</textarea>
+    <label class="lbl">${esc(T('Фото'))}</label><div class="grid2" style="margin-top:0"><button class="btn" id="fPick">${esc(T('Выбрать фото'))}</button>${isNew ? '' : `<button class="btn" id="fRemove">${esc(T('Убрать фото'))}</button>`}</div>
+    <p class="err" id="fErr"></p>
+    <div class="grid2"><button class="btn" id="fCancel">${esc(T('Отмена'))}</button><button class="btn primary" id="fSave">${esc(T('Сохранить'))}</button></div>
+    ${isNew ? '' : `<button class="btn danger wide" id="fDel" style="margin-top:10px">${esc(T('Удалить'))}</button>`}`, (s) => {
+    let cond = d.condition || 'new', pickedPhoto = null;
+    s.querySelectorAll('[data-cond]').forEach((b) => b.addEventListener('click', () => { cond = b.dataset.cond; s.querySelectorAll('[data-cond]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); $('wearBox').classList.toggle('hidden', cond !== 'used'); }));
+    $('fPick').addEventListener('click', () => pickImage((url) => { pickedPhoto = url; $('fPick').textContent = '✓ ' + T('Фото'); }));
+    warmScanner();
+    $('fScan').addEventListener('click', () => scanNumber((value, part) => {
+      $('fNum').value = value;
+      $('fErr').textContent = part && (!p || part.id !== p.id) ? `${T('Такой артикул уже есть:')} ${part.name}` : '';
+      if (part && isNew && !$('fName').value.trim()) $('fName').value = part.name;
+    }));
+    if (!isNew) $('fRemove').addEventListener('click', () => { pickedPhoto = ''; $('fRemove').textContent = '✓ ' + T('Убрать фото'); });
+    $('fCancel').addEventListener('click', () => isNew ? closeSheet() : showPart(p));
+    $('fSave').addEventListener('click', async () => {
+      const name = $('fName').value.trim(), number = $('fNum').value.trim();
+      if (!name) { $('fErr').textContent = T('Заполните название.'); return; }
+      const twin = number ? db.parts.find((x) => x.number && keyOf(x.number) === keyOf(number) && (!p || x.id !== p.id)) : null;
+      if (twin) { $('fErr').textContent = `${T('Такой артикул уже есть:')} ${twin.name}`; return; }
+      const target = p || { id: uid(), qty: 0, unit: 'шт.', photo: null, created: Date.now() };
+      Object.assign(target, { name, number, brand: $('fBrand').value.trim(), engine: $('fEngine').value.trim(), condition: cond, wear: cond === 'used' ? $('fWear').value.trim() : '', place: $('fPlace').value.trim(), notes: $('fNotes').value.trim(), updated: Date.now() });
+      if (pickedPhoto) { const id = uid(); await savePhoto(id, pickedPhoto); if (target.photo) await kdel('photo:' + target.photo); target.photo = id; }
+      else if (pickedPhoto === '' && target.photo) { await kdel('photo:' + target.photo); target.photo = null; }
+      if (isNew) { target.qty = Math.max(0, num($('fQty').value)); db.parts.push(target); if (target.qty) log(target.id, target.qty, 'приход'); }
+      await persist(); render(); toast(T(isNew ? 'Деталь добавлена' : 'Сохранено'));
+      if (onSaved) onSaved(target); else showPart(target);
+    });
+    if (!isNew) { const del = $('fDel'); del.addEventListener('click', async () => {
+      if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = T('Точно удалить?'); return; }
+      if (p.photo) await kdel('photo:' + p.photo); db.parts = db.parts.filter((x) => x.id !== p.id); await persist(); render(); closeSheet(); toast(T('Деталь удалена'));
+    }); }
+    if (isNew) setTimeout(() => $('fName').focus(), 250);
+  });
+}
+
+/* ================= photos ================= */
+function shrink(src, max = 1280) {
+  return new Promise((ok, fail) => { const img = new Image(); img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.85)); }; img.onerror = fail; img.src = src; });
+}
+let onImage = null;
+function pickImage(cb) { onImage = cb; $('fileImg').click(); }
+$('fileImg').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f || !onImage) return; const r = new FileReader(); r.onload = async () => { try { onImage(await shrink(r.result)); } catch (x) { toast(T('Не удалось загрузить фото.')); } }; r.readAsDataURL(f); });
+const waiting = {};
+window.__fetched = (id, data) => { const cb = waiting[id]; delete waiting[id]; if (cb) cb(data); };
+const nativeFetch = (kind, url) => new Promise((ok) => { if (!window.Android) { ok(null); return; } const id = uid(); waiting[id] = ok; Android[kind](url, id); setTimeout(() => { if (waiting[id]) { delete waiting[id]; ok(null); } }, 25000); });
+/* Internet is used for one thing only — the photo search — and only after the user allows it once. */
+const netAllowed = () => { try { return localStorage.getItem('ap.net') === 'yes'; } catch (e) { return false; } };
+const setNet = (on) => { try { localStorage.setItem('ap.net', on ? 'yes' : 'no'); } catch (e) {} };
+const GLOBE = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>';
+function askNet(then, back) {
+  openSheet(`<div class="ask"><div class="ask-icon">${GLOBE}</div><h2>${esc(T('Разрешить доступ к интернету?'))}</h2>
+    <p>${esc(T('Gearbin выходит в интернет только по вашей кнопке — найти фото детали или на какие трактора она идёт. В поиск (Bing, DuckDuckGo) уходит номер или название детали — и больше ничего.'))}</p>
+    <p class="note">${esc(T('База остаётся на телефоне. Выключить можно в Настройках.'))}</p></div>
+    <div class="grid2"><button class="btn" id="netNo">${esc(T('Не сейчас'))}</button><button class="btn primary" id="netYes">${esc(T('Разрешить'))}</button></div>`, () => {
+    $('netNo').addEventListener('click', () => back ? back() : closeSheet());
+    $('netYes').addEventListener('click', () => { setNet(true); then(); });
+  });
+}
+const searchQuery = (p) => String(p.number || p.name || '').trim();
+const googleUrl = (q) => 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q);
+function openWeb(url) { if (window.Android && Android.openUrl) Android.openUrl(url); else window.open(url, '_blank'); }
+const NET_PROBLEM = {
+  offline: ['Нет подключения к интернету', 'Телефон сейчас не в сети. Включите Wi‑Fi или мобильные данные и нажмите «Повторить».', 'internet', 'Включить интернет'],
+  noaccess: ['Gearbin не может выйти в интернет', 'Телефон в сети, но приложению закрыт доступ. Откройте настройки Gearbin → «Мобильные данные и Wi‑Fi» (или «Сетевой доступ», «Передача данных») и разрешите. Ещё проверьте экономию трафика и VPN.', 'app', 'Настройки Gearbin'],
+  ssl: ['Не удалось защищённо подключиться', 'Чаще всего на телефоне неверные дата или время. Включите «Дата и время сети» (автоматически) и нажмите «Повторить».', 'date', 'Дата и время'],
+  slow: ['Интернет слишком медленный', 'Поиск не успел ответить. Попробуйте ещё раз, лучше через Wi‑Fi.', 'internet', 'Настройки сети'],
+  refused: ['Поиск картинок не ответил', 'Сервис поиска сейчас не отдаёт результаты. Найдите фото в Google — откроется браузер.', '', ''],
+  error: ['Поиск не получился', 'Попробуйте ещё раз или найдите фото в Google — откроется браузер.', '', ''],
+  web: ['Пока только в Android и на ПК', 'Поиск по номеру в интернете работает в приложении для Android и в программе для компьютера. В версии для iPhone он появится позже — пока можно поискать в Google.', '', ''],
+  none: ['Ничего не нашлось', 'По этому номеру картинок нет. Попробуйте Google или добавьте своё фото из галереи.', '', ''],
+};
+const nativeSearch = (query) => new Promise((ok) => {
+  if (!window.Android || !Android.searchImages) { ok({ status: 'error', items: [] }); return; }
+  const id = uid(); waiting[id] = (text) => { try { ok(JSON.parse(text)); } catch (e) { ok({ status: 'error', items: [] }); } };
+  Android.searchImages(query, id);
+  setTimeout(() => { if (waiting[id]) { delete waiting[id]; ok({ status: 'slow', items: [] }); } }, 30000);
+});
+function netProblem(status, p, back, retry) {
+  const [title, text, settings, label] = NET_PROBLEM[status] || NET_PROBLEM.error, q = searchQuery(p);
+  openSheet(`<div class="ask"><div class="ask-icon warn">${GLOBE}</div><h2>${esc(T(title))}</h2><p>${esc(T(text))}</p></div>
+    ${settings ? `<button class="btn wide" id="npSet">${esc(T(label))}</button>` : ''}
+    <div class="grid2" style="margin-top:10px"><button class="btn" id="npGoogle">${esc(T('Искать в Google'))}</button>${status === 'web' ? '' : `<button class="btn primary" id="npRetry">${esc(T('Повторить'))}</button>`}</div>
+    <button class="btn wide" id="npBack" style="margin-top:10px">${esc(T('Назад'))}</button>`, () => {
+    if (settings) $('npSet').addEventListener('click', () => { if (window.Android && Android.openSettings) Android.openSettings(settings); });
+    $('npGoogle').addEventListener('click', () => openWeb(googleUrl(q)));
+    if ($('npRetry')) $('npRetry').addEventListener('click', retry || (() => findPhoto(p, back)));
+    $('npBack').addEventListener('click', () => back());
+  });
+}
+async function findPhoto(p, back) {
+  if (!window.Android) { netProblem('web', p, back); return; }  // iPhone / browser version: no search through the app yet
+  if (!netAllowed()) { askNet(() => findPhoto(p, back), back); return; }
+  const q = searchQuery(p);
+  if (window.Android && Android.online && Android.online() === 'none') { netProblem('offline', p, back); return; }
+  openSheet(`<h2>${esc(T('Найти фото по номеру'))}</h2><p class="sub">${esc(q)} · ${esc(T('Фото по номеру ищется в интернете.'))}</p><p class="note" id="phStatus">${esc(T('Ищу фото…'))}</p><div class="pics" id="pics"></div>
+    <div class="grid2"><button class="btn" id="phGoogle">${esc(T('Искать в Google'))}</button><button class="btn" id="phBack">${esc(T('Назад'))}</button></div>`, () => {
+    $('phBack').addEventListener('click', () => back());
+    $('phGoogle').addEventListener('click', () => openWeb(googleUrl(q)));
+  });
+  const res = await nativeSearch(q);
+  if (!$('pics')) return;
+  const found = (res.items || []).filter((f) => /^https:/.test(f.thumb || ''));
+  if (res.status !== 'ok' || !found.length) { netProblem(res.status === 'ok' ? 'none' : res.status, p, back); return; }
+  $('phStatus').textContent = T('Это оно?');
+  $('pics').innerHTML = found.map((f, i) => `<button data-i="${i}"><img src="${esc(f.thumb)}" alt="${esc(f.title || '')}"></button>`).join('');
+  $('pics').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-i]'); if (!b) return; const f = found[+b.dataset.i];
+    openSheet(`<h2>${esc(T('Это оно?'))}</h2><img class="photo" src="${esc(f.thumb)}" alt=""><p class="sub" style="margin-top:8px">${esc(f.title || '')}</p><p class="err" id="phErr"></p><div class="grid2"><button class="btn" id="phNo">${esc(T('Другое'))}</button><button class="btn primary" id="phYes">${esc(T('Да, это оно'))}</button></div>`, () => {
+      $('phNo').addEventListener('click', () => findPhoto(p, back));
+      $('phYes').addEventListener('click', async () => {
+        $('phYes').disabled = true; $('phYes').textContent = T('Загружаю фото…');
+        let data = /^https:/.test(f.full || '') ? await nativeFetch('fetchImage', f.full) : null;
+        if (!data) data = await nativeFetch('fetchImage', f.thumb);
+        try { if (!data) throw 0; const small = await shrink(data); const id = uid(); await savePhoto(id, small); if (p.photo) await kdel('photo:' + p.photo); p.photo = id; p.updated = Date.now(); await persist(); render(); toast(T('Фото сохранено')); back(); }
+        catch (x) { $('phErr').textContent = T('Не удалось загрузить фото.'); $('phYes').disabled = false; $('phYes').textContent = T('Да, это оно'); }
+      });
+    });
+  });
+}
+
+/* "Which tractors": models named next to the exact part number (same rules as compat.py on the PC). */
+const COMPAT_WINDOW = 450;
+const isYear = (n) => n >= 1900 && n < 2100;
+const B = '(?<![\\p{L}\\p{N}])', E = '(?![\\p{L}\\p{N}])';
+const COMPAT_RULES = [
+  ['Fendt', new RegExp(B + 'fendt\\s+(favorit\\s+|farmer\\s+)?(\\d{3,4})(?:\\s*(vario|s4|scr|tms|com\\s?3|gen\\s?\\d|profi\\+?|power\\+?))?' , 'giu')],
+  ['Fendt*', new RegExp(B + '(\\d{3,4})\\s*vario' + E, 'giu')],
+  ['Fendt series', new RegExp(B + '([1-9]00)[\\s-]*(?:er[\\s-])?(?:serie|series|серии|серія|серия)' + E, 'giu')],
+  ['Fendt series', new RegExp(B + '(?:serie|series|серии|серія|серия)\\s+([1-9]00)' + E, 'giu')],
+  ['John Deere', new RegExp(B + 'john\\s*deere\\s+(\\d{4}[a-z]{0,2}|[5-9]r\\s?\\d{3})' + E, 'giu')],
+  ['Massey Ferguson', new RegExp(B + '(?:massey\\s*ferguson|mf)\\s+(\\d{3,4})' + E, 'giu')],
+  ['CLAAS', new RegExp(B + 'claas\\s+(axion|arion|ares|atles|xerion|lexion|jaguar)\\s*(\\d{3,4})?', 'giu')],
+  ['New Holland', new RegExp(B + 'new\\s*holland\\s+(t\\d{1,2}\\.\\d{2,3}|t\\d{4}|tm\\s?\\d{3}|tvt\\s?\\d{3})' + E, 'giu')],
+  ['Case IH', new RegExp(B + 'case\\s*(?:ih)?\\s+(puma|magnum|maxxum|optum|steiger)\\s*(\\d{3})?', 'giu')],
+  ['Deutz-Fahr', new RegExp(B + 'deutz(?:[\\s-]*fahr)?\\s+(agrotron)\\s*(\\d{3,4}|[a-z]+)?', 'giu')],
+  ['Valtra', new RegExp(B + 'valtra\\s+([a-z]\\d{3})' + E, 'giu')],
+  ['МТЗ', new RegExp(B + '(?:мтз|mtz)[\\s-]*(\\d{2,4})' + E, 'giu')],
+];
+const cap = (t) => t ? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() : '';
+function compatSuffix(t) { t = String(t || '').trim().toLowerCase().replace(/ /g, ''); return { vario: 'Vario', s4: 'S4', scr: 'SCR', tms: 'TMS', com3: 'COM3' }[t] || cap(t).replace('Gen', 'Gen '); }
+function compatModels(text) {
+  const found = [], fendtPage = /fendt/i.test(text);
+  for (const [brand, rule] of COMPAT_RULES) {
+    rule.lastIndex = 0;
+    for (const m of text.matchAll(rule)) {
+      let name;
+      if (brand === 'Fendt') { const n = +m[2]; if (isYear(n) || n < 100) continue; name = ['Fendt', cap((m[1] || '').trim()), m[2], compatSuffix(m[3])].filter(Boolean).join(' '); }
+      else if (brand === 'Fendt*') { const n = +m[1]; if (!fendtPage || isYear(n) || n < 100) continue; name = `Fendt ${n} Vario`; }
+      else if (brand === 'Fendt series') { if (!fendtPage) continue; name = `Fendt ${m[1]} Vario`; }
+      else if (brand === 'John Deere') { if (isYear(+(m[1].replace(/\D/g, '') || 0))) continue; name = 'John Deere ' + m[1].toUpperCase().replace(/ /g, ''); }
+      else if (brand === 'CLAAS' || brand === 'Case IH' || brand === 'Deutz-Fahr') name = [brand, cap(m[1]), (m[2] || '').toUpperCase()].filter(Boolean).join(' ');
+      else if (brand === 'Massey Ferguson') { if (isYear(+m[1])) continue; name = 'Massey Ferguson ' + m[1]; }
+      else name = brand + ' ' + m[1].toUpperCase().replace(/ /g, '');
+      name = name.replace(/\s+/g, ' ').trim();
+      if (!found.includes(name)) found.push(name);
+    }
+  }
+  return found;
+}
+function compatNear(text, number) {
+  const digits = String(number).replace(/[\s\-./]/g, '');
+  if (digits.length < 4) return [];
+  const re = new RegExp(Array.from(digits, (c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\-./]?'), 'gi'), out = [];
+  for (const m of text.matchAll(re)) out.push(text.slice(Math.max(0, m.index - COMPAT_WINDOW), m.index + m[0].length + COMPAT_WINDOW));
+  return out;
+}
+function compatTally(pages, number) {
+  const seen = new Map();
+  for (const [site, text] of pages) for (const piece of compatNear(text, number)) for (const model of compatModels(piece)) { if (!seen.has(model)) seen.set(model, new Set()); seen.get(model).add(site); }
+  return [...seen].sort((a, b) => b[1].size - a[1].size || (a[0] < b[0] ? -1 : 1)).slice(0, 6).map(([model, s]) => ({ model, sites: s.size }));
+}
+
+/* ================= file tabs in the catalog ================= */
+const tabName = (d) => { const n = String(d.file || '').replace(/\.[^.]+$/, '') || d.title || T('Документ'); return n.length > 28 ? n.slice(0, 27) + '…' : n; };
+function renderFileTabs() {
+  const el = $('ftabs'), docs = (db.openTabs || []).map((u) => db.docs.find((d) => d.uid === u)).filter(Boolean);
+  if (tab !== 'catalog') { el.classList.add('hidden'); el.innerHTML = ''; return; }
+  el.classList.remove('hidden');
+  el.innerHTML = `<button class="ftab" data-ftab="" aria-pressed="${!docTab}">${esc(T('Все'))}</button>` + docs.map((d) => `<span class="ftab" aria-pressed="${docTab === d.uid}"><button data-ftab="${esc(d.uid)}">${d.own ? `<i class="pdot" style="background:${purposeOf(d)[2]}"></i>` : ''}${esc(d.own ? (d.title.length > 28 ? d.title.slice(0, 27) + '…' : d.title) : tabName(d))}</button><button class="x" data-fclose="${esc(d.uid)}" aria-label="${esc(T('Закрыть'))}">✕</button></span>`).join('')
+    + `<button class="ftab add" data-fnew aria-label="${esc(T('Новая вкладка'))}" title="${esc(T('Новая вкладка'))}">＋</button>`;
+  const on = el.querySelector('[aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+}
+function openDocTab(uid) { db.openTabs = db.openTabs || []; if (!db.openTabs.includes(uid)) db.openTabs.push(uid); docTab = uid; persist(); go('catalog'); }
+function closeDocTab(uid) { db.openTabs = (db.openTabs || []).filter((u) => u !== uid); if (docTab === uid) docTab = ''; persist(); render(); }
+function docRows(d) {
+  const c = {}; (d.columns || []).forEach(([k], i) => { if (k && !(k in c)) c[k] = i; });
+  const cell = (r, k) => k in c ? String(r[c[k]] ?? '') : '';
+  const seen = new Set(), out = [];
+  for (const r of d.rows || []) {
+    const number = cell(r, 'number'), name = cell(r, 'name'); if (!number && !name) continue;
+    const p = findLocal(number, name); if (p && seen.has(p.id)) continue; if (p) seen.add(p.id);
+    out.push({ p, number, name, price: cell(r, 'price') || cell(r, 'sum'), qty: cell(r, 'qty'), unit: cell(r, 'unit') });
+  }
+  return out;
+}
+function docRowHtml(x) {
+  const p = x.p, st = p ? state(p) : 'zero';
+  const line = [x.price && `${T('Цена')}: ${x.price}`, x.qty && `${T('по файлу')}: ${x.qty}${x.unit ? ' ' + x.unit : ''}`].filter(Boolean).join(' · ');
+  return `<button class="row${p ? '' : ' gone'}"${p ? ` data-part="${esc(p.id)}"` : ''}>
+    ${p && p.photo ? `<img class="thumb" data-photo="${esc(p.photo)}" alt="">` : `<span class="thumb">${ICON.part}</span>`}
+    <span><b>${esc(p ? p.name : x.name)}</b><span class="num">${x.number ? esc(x.number) : `<i style="font-style:normal;opacity:.7">${esc(T('без артикула'))}</i>`}</span>${line ? `<span class="meta" style="display:block">${esc(line)}</span>` : ''}${p && p.compat ? `<span class="meta compat" style="display:block">${esc(T('Подходит'))}: ${esc(p.compat)}</span>` : ''}</span>
+    <span class="qty ${st}"><strong>${p ? esc(fmt(p.qty)) : '—'}</strong><span>${esc(p ? T(p.unit || 'шт.') : T('нет в базе'))}</span></span></button>`;
+}
+function renderDocTab(v, d) {
+  const q = query.trim().toLowerCase();
+  const rows = docRows(d).filter((x) => !q || [x.number, x.name, x.p && x.p.name, x.p && x.p.compat].join(' ').toLowerCase().includes(q));
+  const facts = docFacts(d).filter(([k]) => ['Тип', 'Дата', 'Клиент', 'Техника', 'Итого'].includes(k)).map(([k, val]) => `${esc(T(k))}: ${esc(val)}`).join(' · ');
+  v.innerHTML = `<div class="dtbar glass"><p>${facts}</p><div class="grid2"><button class="btn" data-dt="table">${esc(T('Таблица файла'))}</button><button class="btn primary" data-dt="compat">${esc(T('На какие трактора'))}</button></div></div>
+    ${rows.length ? `<div class="list">${rows.map(docRowHtml).join('')}</div>` : `<p class="more">${esc(T('Ничего не нашлось.'))}</p>`}`;
+  fillThumbs(v);
+}
+
+/* ================= own tabs: folders the user makes for a repair, storage, a sale or an order ================= */
+/* An own tab is a document like an imported file (it travels to the PC and exports to Excel the same way), marked
+   own: true so its rows can be edited here. Rows follow OWN_COLS; a row finds its catalog part by number or name. */
+const PURPOSES = [['repair', 'Ремонт', '#ff9500'], ['storage', 'Хранение', '#248a3d'], ['sale', 'Продажа', '#007aff'], ['order', 'Заказ', '#af52de'], ['other', 'Другое', '#8e8e93']];
+const OWN_COLS = () => [['number', T('Артикул')], ['name', T('Название')], ['qty', T('Кол-во')], ['unit', T('Ед.')], ['price', T('Цена')], ['sum', T('Сумма')], ['notes', T('Примечание')]];
+const purposeOf = (d) => PURPOSES.find(([k]) => k === d.kind) || PURPOSES[4];
+const money = (n) => (Math.round(n * 100) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 }).replace(/ /g, ' ');
+const CLIENT_LABEL = { repair: 'Клиент', sale: 'Покупатель', order: 'Поставщик', storage: 'Где хранится', other: 'Комментарий' };
+function ownTotal(d) {
+  let t = 0, any = false;
+  for (const r of d.rows) { const s = num(r[5]); if (s) { t += s; any = true; } }
+  d.total = any ? money(t) : ''; d.updated = Date.now();
+}
+function ownRow(d, p, qty = 1) {  // add a catalog part to the tab, or one more of it
+  const i = d.rows.findIndex((r) => p.number ? keyOf(r[0]) === keyOf(p.number) : !r[0] && r[1] === p.name);
+  if (i >= 0) { const r = d.rows[i]; r[2] = fmt(num(r[2]) + qty); r[5] = r[4] ? money(num(r[2]) * num(r[4])) : ''; }
+  else d.rows.push([p.number || '', p.name, fmt(qty), T(p.unit || 'шт.'), '', '', '']);
+  ownTotal(d);
+}
+function ownTabSheet(d, after) {
+  const isNew = !d, cur = d || { kind: 'repair', title: '', client: '', model: '' };
+  openSheet(`<h2>${esc(T(isNew ? 'Новая вкладка' : 'Вкладка'))}</h2>
+    <label class="lbl">${esc(T('Для чего вкладка'))}</label>
+    <div class="purp">${PURPOSES.map(([k, t, c]) => `<button type="button" data-kind="${k}" aria-pressed="${cur.kind === k}"><i style="background:${c}"></i>${esc(T(t))}</button>`).join('')}</div>
+    <label class="lbl" for="oName">${esc(T('Название'))}</label><input class="in" id="oName" value="${esc(cur.title || '')}" placeholder="${esc(T('Например: Трактор Петренко'))}" maxlength="60" autocomplete="off">
+    <label class="lbl" for="oClient" id="oClientL"></label><input class="in" id="oClient" value="${esc(cur.client || '')}" autocomplete="off">
+    <div id="oTechBox"><label class="lbl" for="oTech">${esc(T('Техника'))}</label><input class="in" id="oTech" value="${esc([cur.brand, cur.model].filter(Boolean).join(' '))}" placeholder="Fendt 936 Vario" autocomplete="off"></div>
+    <p class="err" id="oErr"></p>
+    <div class="grid2"><button class="btn" id="oNo">${esc(T('Отмена'))}</button><button class="btn primary" id="oYes">${esc(T(isNew ? 'Создать' : 'Сохранить'))}</button></div>
+    ${isNew ? '' : `<button class="btn wide danger" id="oDel" style="margin-top:10px">${esc(T('Удалить вкладку'))}</button>`}`, () => {
+    let kind = cur.kind;
+    const sync = () => {
+      document.querySelectorAll('.purp button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+      $('oClientL').textContent = T(CLIENT_LABEL[kind] || 'Клиент');
+      $('oTechBox').classList.toggle('hidden', !['repair', 'sale'].includes(kind));
+    };
+    document.querySelectorAll('.purp button').forEach((b) => b.addEventListener('click', () => { kind = b.dataset.kind; sync(); }));
+    sync();
+    $('oNo').addEventListener('click', closeSheet);
+    $('oYes').addEventListener('click', async () => {
+      const title = $('oName').value.trim();
+      if (!title) { $('oErr').textContent = T('Напишите название вкладки.'); $('oName').focus(); return; }
+      const doc = d || { uid: uid(), own: true, columns: OWN_COLS(), rows: [], date: new Date().toLocaleDateString('ru-RU'), file: '', created: new Date().toISOString() };
+      Object.assign(doc, { kind, title, client: $('oClient').value.trim(), brand: '', model: ['repair', 'sale'].includes(kind) ? $('oTech').value.trim() : '' });
+      ownTotal(doc);
+      if (isNew) { db.docs.push(doc); db.openTabs = db.openTabs || []; db.openTabs.push(doc.uid); }
+      docTab = doc.uid; await persist(); closeSheet();
+      if (after) after(doc); else { go('catalog'); toast(T(isNew ? 'Вкладка создана' : 'Сохранено')); }
+    });
+    if (d) { const del = $('oDel'); del.addEventListener('click', async () => {
+      if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = T('Точно удалить? Детали в каталоге останутся.'); return; }
+      db.docs = db.docs.filter((x) => x.uid !== d.uid); db.openTabs = (db.openTabs || []).filter((u) => u !== d.uid); docTab = '';
+      await persist(); closeSheet(); render(); toast(T('Вкладка удалена'));
+    }); }
+    if (isNew) setTimeout(() => $('oName').focus(), 250);
+  });
+}
+function ownRowHtml({ r, i, p }) {
+  const line = [r[4] && `${T('Цена')}: ${r[4]}`, r[5] && `${T('Сумма')}: ${r[5]}`, r[6]].filter(Boolean).join(' · ');
+  const stock = p ? `${T('На складе')}: ${fmt(p.qty)} ${T(p.unit || 'шт.')}` : T('нет в базе');
+  return `<button class="row${p ? '' : ' gone'}" data-orow="${i}">
+    ${p && p.photo ? `<img class="thumb" data-photo="${esc(p.photo)}" alt="">` : `<span class="thumb">${ICON.part}</span>`}
+    <span><b>${esc(p ? p.name : r[1])}</b><span class="num">${r[0] ? esc(r[0]) : `<i style="font-style:normal;opacity:.7">${esc(T('без артикула'))}</i>`}</span>${line ? `<span class="meta" style="display:block">${esc(line)}</span>` : ''}<span class="meta" style="display:block">${esc(stock)}</span></span>
+    <span class="qty"><strong>${esc(r[2])}</strong><span>${esc(r[3] || T('шт.'))}</span></span></button>`;
+}
+function renderOwnTab(v, d) {
+  const q = query.trim().toLowerCase();
+  const rows = d.rows.map((r, i) => ({ r, i, p: findLocal(r[0], r[1]) })).filter(({ r, p }) => !q || [r[0], r[1], r[6], p && p.name, p && p.compat].join(' ').toLowerCase().includes(q));
+  const [, , color] = purposeOf(d);
+  const facts = [T(KIND[d.kind] || KIND.other), d.client, d.model, `${d.rows.length} ${T('поз.')}`, d.total && `${T('Итого')}: ${d.total}`].filter(Boolean).map(esc).join(' · ');
+  v.innerHTML = `<div class="dtbar glass"><p><i class="pdot" style="background:${color}"></i>${facts}</p>
+    <div class="grid3"><button class="btn primary" data-ot="add">${esc(T('Добавить'))}</button><button class="btn" data-ot="export">${esc(T('В Excel'))}</button><button class="btn" data-ot="edit">${esc(T('Изменить'))}</button></div></div>
+    ${rows.length ? `<div class="list">${rows.map(ownRowHtml).join('')}</div>` : d.rows.length ? `<p class="more">${esc(T('Ничего не нашлось.'))}</p>` : `<div class="empty glass"><h2>${esc(T('Вкладка пустая'))}</h2><p>${esc(T('Нажмите «Добавить» или откройте деталь в каталоге и выберите «Во вкладку».'))}</p></div>`}`;
+  fillThumbs(v);
+  v.querySelector('[data-ot=add]').addEventListener('click', () => pickForTab(d));
+  v.querySelector('[data-ot=export]').addEventListener('click', () => (d.rows.length ? exportDoc(d) : toast(T('Вкладка пустая'))));
+  v.querySelector('[data-ot=edit]').addEventListener('click', () => ownTabSheet(d));
+  v.querySelectorAll('[data-orow]').forEach((b) => b.addEventListener('click', () => ownItem(d, +b.dataset.orow)));
+}
+function ownItem(d, i) {
+  const r = d.rows[i], p = findLocal(r[0], r[1]);
+  openSheet(`<h2>${esc(p ? p.name : r[1])}</h2><p class="sub">${esc(r[0] || T('без артикула'))} · ${esc(d.title)}</p>
+    <label class="lbl">${esc(T('Количество во вкладке'))}</label>
+    <div class="step"><button data-d="-1" aria-label="−1">−</button><input id="oQty" inputmode="decimal" value="${esc(r[2])}" aria-label="${esc(T('Количество'))}"><button data-d="1" aria-label="+1">+</button></div>
+    <label class="lbl" for="oPrice">${esc(T('Цена за единицу'))}</label><input class="in" id="oPrice" inputmode="decimal" value="${esc(r[4])}" autocomplete="off">
+    <label class="lbl" for="oNote">${esc(T('Примечание'))}</label><input class="in" id="oNote" value="${esc(r[6])}" autocomplete="off">
+    <div class="grid2"><button class="btn danger" id="oRm">${esc(T('Убрать из вкладки'))}</button><button class="btn primary" id="oOk">${esc(T('Сохранить'))}</button></div>
+    ${p ? `<button class="btn wide" id="oCard" style="margin-top:10px">${esc(T('Открыть карточку детали'))}</button>` : ''}`, (s) => {
+    s.querySelectorAll('.step button').forEach((b) => b.addEventListener('click', () => { $('oQty').value = fmt(Math.max(0, num($('oQty').value) + Number(b.dataset.d))); }));
+    $('oOk').addEventListener('click', async () => {
+      const qty = Math.max(0, num($('oQty').value)), price = $('oPrice').value.trim() ? num($('oPrice').value) : null;
+      r[2] = fmt(qty); r[4] = price === null ? '' : money(price); r[5] = price === null ? '' : money(price * qty); r[6] = $('oNote').value.trim();
+      ownTotal(d); await persist(); closeSheet(); render();
+    });
+    const rm = $('oRm'); rm.addEventListener('click', async () => {
+      if (!rm.dataset.sure) { rm.dataset.sure = '1'; rm.textContent = T('Точно убрать?'); return; }
+      d.rows.splice(i, 1); ownTotal(d); await persist(); closeSheet(); render(); toast(T('Убрано из вкладки'));
+    });
+    if (p) $('oCard').addEventListener('click', () => showPart(p));
+  });
+}
+function pickForTab(d) {
+  openSheet(`<h2>${esc(T('Добавить во вкладку'))}</h2><p class="sub">${esc(d.title)}</p>
+    <input class="in" id="pkQ" placeholder="${esc(T('Поиск по названию или номеру'))}" autocomplete="off" type="search">
+    <div class="list pick" id="pkList"></div>
+    <button class="btn wide" id="pkNew" style="margin-top:10px">${esc(T('Новой детали нет в каталоге — создать'))}</button>`, () => {
+    const draw = () => {
+      const q = $('pkQ').value.trim().toLowerCase();
+      const list = db.parts.filter((p) => !q || [p.name, p.number, p.brand, p.compat, p.notes].join(' ').toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 60);
+      const inTab = new Set(d.rows.map((r) => r[0] ? keyOf(r[0]) : 'n:' + r[1]));
+      $('pkList').innerHTML = list.map((p) => `<button class="row${inTab.has(p.number ? keyOf(p.number) : 'n:' + p.name) ? ' added' : ''}" data-pk="${esc(p.id)}">${p.photo ? `<img class="thumb" data-photo="${esc(p.photo)}" alt="">` : `<span class="thumb">${ICON.part}</span>`}<span><b>${esc(p.name)}</b><span class="num">${esc(p.number || T('без артикула'))}</span></span><span class="qty ${state(p)}"><strong>${esc(fmt(p.qty))}</strong><span>${esc(T(p.unit || 'шт.'))}</span></span></button>`).join('') || `<p class="more">${esc(T(db.parts.length ? 'Ничего не нашлось.' : 'Каталог пуст'))}</p>`;
+      fillThumbs($('pkList'));
+    };
+    $('pkQ').addEventListener('input', draw); draw();
+    $('pkList').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-pk]'); if (!b) return;
+      const p = db.parts.find((x) => x.id === b.dataset.pk); if (!p) return;
+      ownRow(d, p); await persist(); render(); b.classList.add('added'); toast(`${T('Добавлено')}: ${p.name}`);
+    });
+    $('pkNew').addEventListener('click', () => editPart(null, async (p) => { ownRow(d, p); await persist(); closeSheet(); render(); toast(`${T('Добавлено')}: ${p.name}`); }));
+  });
+}
+function toTabSheet(p) {  // from the part card: put this part into one of the own tabs
+  const own = db.docs.filter((d) => d.own);
+  openSheet(`<h2>${esc(T('Во вкладку'))}</h2><p class="sub">${esc(p.name)}</p>
+    ${own.length ? `<div class="list">${own.map((d) => `<button class="row" data-to="${esc(d.uid)}"><span class="thumb"><i class="pdot big" style="background:${purposeOf(d)[2]}"></i></span><span><b>${esc(d.title)}</b><span class="meta" style="display:block">${esc(T(KIND[d.kind] || KIND.other))} · ${d.rows.length} ${esc(T('поз.'))}</span></span><span></span></button>`).join('')}</div>` : `<p class="sub">${esc(T('Своих вкладок пока нет.'))}</p>`}
+    <button class="btn wide primary" id="toNew" style="margin-top:10px">${esc(T('Новая вкладка'))}</button>`, (s) => {
+    s.querySelectorAll('[data-to]').forEach((b) => b.addEventListener('click', async () => {
+      const d = db.docs.find((x) => x.uid === b.dataset.to); ownRow(d, p); await persist(); render(); showPart(p); toast(`${T('Добавлено во вкладку')} «${d.title}»`);
+    }));
+    $('toNew').addEventListener('click', () => ownTabSheet(null, async (d) => { ownRow(d, p); await persist(); render(); showPart(p); toast(`${T('Добавлено во вкладку')} «${d.title}»`); }));
+  });
+}
+
+/* ================= theme: light, dark, or as the phone is set ================= */
+const THEME_KEY = 'ap.theme';
+function themePref() { try { return localStorage.getItem(THEME_KEY) || 'system'; } catch (e) { return 'system'; } }
+function systemDark() {
+  try { if (window.Android && Android.systemDark) return String(Android.systemDark()) === 'true'; } catch (e) { }
+  return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function applyTheme() {
+  const pref = themePref(), dark = pref === 'dark' || (pref === 'system' && systemDark());
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  try { if (window.Android && Android.setBars) Android.setBars(dark); } catch (e) { }
+}
+function setTheme(pref) { try { localStorage.setItem(THEME_KEY, pref); } catch (e) { } applyTheme(); }
+window.onSystemTheme = () => applyTheme();  // Android calls this when the phone switches light/dark
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) { }
+applyTheme();
+
+/* ================= «На какие трактора» ================= */
+const nativePage = (url) => new Promise((ok) => {
+  if (!window.Android || !Android.fetchPage) { ok({ status: 'error' }); return; }
+  const id = uid(); waiting[id] = (text) => { try { ok(JSON.parse(text)); } catch (e) { ok({ status: 'error' }); } };
+  Android.fetchPage(url, id);
+  setTimeout(() => { if (waiting[id]) { delete waiting[id]; ok({ status: 'slow' }); } }, 25000);
+});
+const pageText = (html) => { const doc = new DOMParser().parseFromString(html, 'text/html'); doc.querySelectorAll('script,style,noscript,svg').forEach((n) => n.remove()); return (doc.documentElement ? doc.documentElement.textContent : '').replace(/\s+/g, ' '); };
+/* Pages that mention the number: Bing picture results carry the shop page each picture came from
+   (DuckDuckGo stopped answering such requests in December 2026; it stays as a fallback). */
+const flatNum = (t) => String(t || '').toLowerCase().replace(/[\s\-./]/g, '');
+async function compatPages(number) {
+  const r = await nativeSearch(number);
+  const want = flatNum(number), urls = [], titles = [];
+  for (const it of r.items || []) {
+    if (it.title) titles.push(it.title);
+    const url = String(it.page || '');
+    if (!/^https:\/\//.test(url) || urls.some((u) => u.url === url)) continue;  // the phone reads https pages only
+    urls.push({ url, named: flatNum(it.title).includes(want) });
+  }
+  urls.sort((a, b) => b.named - a.named);
+  if (urls.length) return { status: 'ok', titles, urls: urls.map((u) => u.url) };
+  const s = await nativePage('https://html.duckduckgo.com/html/?q=' + encodeURIComponent('"' + number + '"'));
+  if (s.status !== 'ok') return { status: r.status !== 'ok' ? r.status : s.status };
+  const page = new DOMParser().parseFromString(s.html, 'text/html'), found = [];
+  for (const a of Array.from(page.querySelectorAll('a.result__a'))) {
+    try { const u = new URL(a.getAttribute('href') || '', 'https://html.duckduckgo.com'); found.push(u.searchParams.get('uddg') || u.href); } catch (e) { }
+  }
+  return { status: 'ok', titles: [pageText(s.html)], urls: found };
+}
+async function compatFor(number) {
+  const s = await compatPages(number);
+  if (s.status !== 'ok') return { status: s.status };
+  const pages = [['search', s.titles.join(' · ')]];
+  const hosts = new Set();
+  for (const url of s.urls) {
+    if (pages.length > 5) break;
+    let host; try { host = new URL(url).hostname; } catch (e) { continue; }
+    if (hosts.has(host)) continue;  // one page per shop: each site counts once
+    hosts.add(host);
+    const r = await nativePage(url);
+    if (r.status === 'ok') pages.push([host, pageText(r.html).slice(0, 400000)]);
+  }
+  return { status: 'ok', found: compatTally(pages, number) };
+}
+const WEB_MARK = ' (из интернета)';
+async function compatRun(d) {
+  const list = docRows(d).map((x) => x.p).filter((p) => p && p.number && !String(p.compat || '').trim());
+  if (!list.length) { toast(T('Для всех деталей с артикулом уже указано, на какие трактора.')); return; }
+  if (!window.Android) { netProblem('web', list[0], closeSheet); return; }
+  if (!netAllowed()) { askNet(() => compatRun(d), closeSheet); return; }
+  if (window.Android && Android.online && Android.online() === 'none') { netProblem('offline', list[0], closeSheet, () => compatRun(d)); return; }
+  let stop = false; const picks = [];
+  openSheet(`<h2>${esc(T('На какие трактора'))}</h2><p class="sub">${esc(T('Ищу в интернете по номеру детали. Отметьте верное — запишется в карточку.'))}</p><p class="note" id="cpStatus"></p><div id="cpList"></div>
+    <div class="grid2" style="margin-top:12px"><button class="btn" id="cpStop">${esc(T('Стоп'))}</button><button class="btn primary" id="cpSave" disabled>${esc(T('Сохранить отмеченные'))}</button></div>`, () => {
+    $('cpStop').addEventListener('click', () => { stop = true; $('cpStop').disabled = true; });
+    $('cpSave').addEventListener('click', async () => {
+      let n = 0;
+      for (const [p, boxes] of picks) { const models = boxes.filter((b) => b.checked).map((b) => b.value); if (!models.length) continue; p.compat = models.join(', ') + WEB_MARK; p.updated = Date.now(); n++; }
+      await persist(); closeSheet(); render(); toast(`${T('Записано деталям:')} ${n}`);
+    });
+  });
+  let found = 0;
+  for (let i = 0; i < list.length && !stop; i++) {
+    const p = list[i];
+    if (!$('cpStatus')) return;
+    $('cpStatus').textContent = `${T('Ищу')} ${i + 1} / ${list.length}: ${p.number}`;
+    const res = await compatFor(p.number);
+    if (!$('cpList')) return;
+    if (res.status !== 'ok' && i === 0 && ['offline', 'noaccess', 'ssl'].includes(res.status)) { netProblem(res.status, p, closeSheet, () => compatRun(d)); return; }
+    const box = document.createElement('div'); box.className = 'cprow';
+    const result = res.found || [], strong = result.filter((r) => r.sites >= 2), pre = strong.length ? strong : result.length === 1 ? result : [];
+    box.innerHTML = `<b>${esc(p.name)}</b><span class="num">${esc(p.number)}</span>` + (res.status !== 'ok' ? `<p class="err">${esc(T((NET_PROBLEM[res.status] || NET_PROBLEM.error)[0]))}</p>` : !result.length ? `<p class="note">${esc(T('не найдено'))}</p>`
+      : result.map((r) => `<label class="check"><input type="checkbox" value="${esc(r.model)}"${pre.includes(r) ? ' checked' : ''}>${esc(r.model)} <span class="note">(${r.sites})</span></label>`).join(''));
+    $('cpList').appendChild(box);
+    if (result.length) { found++; picks.push([p, Array.from(box.querySelectorAll('input'))]); $('cpSave').disabled = false; }
+  }
+  if ($('cpStatus')) { $('cpStatus').textContent = `${T('Готово. Найдено для деталей:')} ${found} / ${list.length}`; $('cpStop').disabled = true; }
+}
+
+/* ================= scanning a part number (camera: barcode live, text on the round button) ================= */
+/* Everything runs on the phone: zxing-wasm reads barcodes, tesseract.js reads the printed number. Nothing goes online. */
+const SCAN_FORMATS = ['Code128', 'Code39', 'Code93', 'EAN-13', 'EAN-8', 'UPC-A', 'ITF', 'DataMatrix', 'QRCode', 'PDF417'];
+let zxingReady = null, ocrReady = null, ocrNote = null;
+const loadScript = (src) => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error('load ' + src)); document.head.appendChild(s); });
+function zxing() {
+  if (!zxingReady) zxingReady = loadScript('scan/zxing-reader.js').then(() => { ZXingWASM.prepareZXingModule({ overrides: { locateFile: (path) => new URL('scan/' + path, location.href).href } }); return ZXingWASM; }).catch((e) => { zxingReady = null; throw e; });
+  return zxingReady;
+}
+function ocr() {
+  /* Every file is read here on the page and handed to the worker as a blob, so the worker never has to go to the network. */
+  if (!ocrReady) ocrReady = (async () => {
+    await loadScript('scan/tesseract.min.js');
+    const PARTS = {"eng-traineddata.bin": 2, "tesseract-core-lstm.wasm.js": 3, "tesseract-core-simd-lstm.wasm.js": 3};  // web: big files are stored in parts
+    const one = (path) => fetch('scan/' + path).then((r) => { if (!r.ok) throw new Error(path + ' ' + r.status); return r.arrayBuffer(); });
+    const bytes = async (path) => { const n = PARTS[path]; if (!n) return one(path); const bufs = await Promise.all(Array.from({ length: n }, (_, i) => one(path + '.part' + i))); const out = new Uint8Array(bufs.reduce((a, b) => a + b.byteLength, 0)); let at = 0; for (const b of bufs) { out.set(new Uint8Array(b), at); at += b.byteLength; } return out.buffer; };
+    const simd = WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));
+    const [worker, core, lang] = await Promise.all([bytes('worker.min.js'), bytes(simd ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js'), bytes('eng-traineddata.bin')]);
+    const langUrl = URL.createObjectURL(new Blob([lang]));
+    // the worker asks for <langPath>/eng.traineddata; answer with the bundled file
+    const head = `const __gbFetch = self.fetch.bind(self); self.fetch = (u, o) => /eng\\.traineddata/.test(String(u)) ? __gbFetch(${JSON.stringify(langUrl)}) : __gbFetch(u, o);\n`;
+    const workerPath = URL.createObjectURL(new Blob([head, worker], { type: 'text/javascript' }));
+    const corePath = URL.createObjectURL(new Blob([core], { type: 'text/javascript' })) + '#core.js';
+    let fail = null;
+    const broken = new Promise((_, no) => { fail = no; setTimeout(() => no(new Error(T('Распознавание не запустилось.'))), 120000); });
+    broken.catch(() => {});
+    const w = await Promise.race([broken, Tesseract.createWorker('eng', 1, { workerPath, corePath, langPath: location.origin + '/scan', gzip: false, workerBlobURL: false, cacheMethod: 'none',
+      logger: (m) => { if (ocrNote && m && m.status) ocrNote(m); }, errorHandler: (e) => fail(new Error(String(e))) })]);
+    await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-./ ', tessedit_pageseg_mode: '7' });
+    ocrMode = '7';
+    return w;
+  })().catch((e) => { ocrReady = null; throw e; });
+  return ocrReady;
+}
+/* What kind of number this looks like. AGCO brands each write part numbers their own way; a shop barcode
+   (EAN-13/EAN-8/UPC) is a product code, not a part number — the usual reason a scan gives «too many digits». */
+function eanOk(d) {  // check digit of EAN-8 / EAN-13 / UPC-A
+  if (!/^\d{8}$|^\d{12,13}$/.test(d)) return false;
+  const a = d.split('').map(Number), last = a.pop();
+  const s = a.reverse().reduce((t, x, i) => t + x * (i % 2 ? 1 : 3), 0);
+  return (10 - s % 10) % 10 === last;
+}
+function numberKind(value, format) {
+  const f = String(value || '').toUpperCase().replace(/[\s\-./]/g, '');
+  if (format && /^(EAN|UPC)/.test(format)) return { kind: 'ean', label: T('Штрихкод товара (EAN) — это не номер детали') };
+  if (/^[FGHX]\d{12}$/.test(f)) return { kind: 'fendt', label: T('Fendt: буква и 12 цифр') };
+  if (/^\d{6,8}M\d{1,2}$/.test(f)) return { kind: 'mf', label: T('Massey Ferguson: цифры, буква M и 1–2 цифры') };
+  if (/^V\d{9}$/.test(f)) return { kind: 'valtra', label: T('Valtra / AGCO Power: V и 9 цифр') };
+  if (/^AC[A-Z]\d{7}$/.test(f)) return { kind: 'agco', label: T('AGCO: ACP, ACW, ACX… и 7 цифр') };
+  if (/^\d{13}$/.test(f) && eanOk(f)) return { kind: 'ean', label: T('Похоже на штрихкод товара (EAN-13), а не на номер детали') };
+  if (/^\d{8}$/.test(f)) return { kind: 'eight', label: T('8 цифр: так пишут номера Deutz и старые номера Valtra') };
+  if (/^[A-Z]\d{9,13}$/.test(f)) return { kind: 'letter', label: T('Буква и цифры — похоже на номер детали') };
+  return { kind: '', label: T('Не похоже ни на один формат AGCO — проверьте по этикетке') };
+}
+const AGCO_HELP = () => `<div class="fmt"><h3>${esc(T('Как выглядят номера деталей AGCO'))}</h3>
+  <div><b>Fendt</b><span>${esc(T('буква (F, G, H, X) и 12 цифр, на этикетке бывает с пробелами или точками'))}<br><code>H334900040370</code> <code>F934 201 510 320</code></span></div>
+  <div><b>Massey Ferguson</b><span>${esc(T('6–8 цифр, буква M и 1–2 цифры'))}<br><code>4226288M1</code> <code>3643573M1</code></span></div>
+  <div><b>Valtra / AGCO Power</b><span>${esc(T('буква V и 9 цифр'))}</span></div>
+  <div><b>AGCO</b><span>${esc(T('ACP, ACW, ACX… и 7 цифр'))}</span></div>
+  <div><b>Deutz, ${esc(T('старые Valtra'))}</b><span>${esc(T('8 цифр, у Deutz часто с 0 в начале'))}</span></div>
+  <div class="bad"><b>${esc(T('Штрихкод товара'))}</b><span>${esc(T('13 цифр под полосками (EAN). Это код товара в магазине, а не номер детали — сканируйте номер, напечатанный рядом.'))}</span></div></div>`;
+
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+/* Words that look like a part number, best first: a number already in the base, a barcode, the usual F934201510320 shape.
+   conf is the reader's own confidence (0-100) for this text. */
+function numberCandidates(text, fromBarcode, conf = 0) {
+  const flat = (t) => t.toLowerCase().replace(/[\s\-./]/g, '');
+  const known = db.parts.filter((p) => p.number).map((p) => [flat(p.number), p]);
+  const out = [];
+  const add = (value, score, part) => { const old = out.find((c) => flat(c.value) === flat(value)); if (old) { old.score = Math.max(old.score, score); old.part = old.part || part; } else out.push({ value, score, part }); };
+  const upper = String(text).toUpperCase(), tries = [];
+  for (const line of upper.split(/\n+/)) {
+    const words = line.split(/[\s,;:|()"']+/).filter(Boolean);
+    words.forEach((w, i) => { tries.push(w); if (i && /^[A-Z]{1,3}$/.test(words[i - 1]) && /^\d/.test(w)) tries.push(words[i - 1] + w); });  // «F 934201510320»
+    const joined = line.replace(/[^A-Z0-9]/g, '');  // «F934 201 510 320» printed in groups: only digit groups after the first word
+    if (words.length > 1 && joined.length >= 7 && joined.length <= 20 && words.slice(1).every((w) => /^\d+$/.test(w.replace(/[.\-/]/g, '')))) tries.push(joined);
+  }
+  for (let raw of tries) {
+    raw = raw.replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g, '');
+    if (raw.length < 5 || raw.length > 24) continue;
+    let fixed = raw;
+    if (!fromBarcode) {  // in the digits part of a number, O is 0, I is 1, S is 5, B is 8
+      const m = raw.match(/^([A-Z]{0,3})([0-9OQDILSBZG\-./]+)$/);
+      if (m && /\d/.test(m[2])) fixed = m[1] + m[2].replace(/[OQD]/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5').replace(/B/g, '8').replace(/Z/g, '2').replace(/G/g, '6');
+    }
+    const digits = (fixed.match(/\d/g) || []).length;
+    if (digits < 4) continue;
+    const bare = fixed.replace(/^[A-Z]{1,3}/, '');
+    if (!fromBarcode && /^((19|20)\d\d[-./]\d{1,2}([-./]\d{1,2})?|\d{1,2}[-./]\d{1,2}[-./](19|20)?\d\d|\d+[.,]?\d*(KG|G|MM|CM|M|L|ML|PCS|PC|ST))$/.test(bare)) continue;  // dates, weights, sizes
+    const f = flat(fixed);
+    let score = digits + (fromBarcode ? 30 : Math.min(5, conf / 20));
+    const kind = numberKind(fixed, fromBarcode && fromBarcode !== true ? fromBarcode : '').kind;
+    if (kind === 'ean') score -= 30;  // a shop barcode, not a part number
+    else if (['fendt', 'mf', 'valtra', 'agco'].includes(kind)) score += 22;
+    else if (/^[a-z]{1,2}\d{9,13}$/.test(f)) score += 20;
+    else if (kind === 'eight') score += 12;
+    else if (/^\d{7,12}$/.test(f)) score += 8;
+    const exact = known.find(([k]) => k === f);
+    if (exact) { add(exact[1].number, score + 50, exact[1]); continue; }
+    add(fixed, score, null);
+    for (const [k, p] of known) {  // one or two characters read wrong
+      const d = f.length >= 7 ? editDistance(k, f) : 3;
+      if (d === 1 || (d === 2 && f.length >= 10)) add(p.number, score + (d === 1 ? 35 : 25), p);
+    }
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 6);
+}
+function mergeCandidates(all, more) {  // the same number read twice is more likely right
+  const flat = (t) => t.toLowerCase().replace(/[\s\-./]/g, '');
+  for (const c of more) {
+    const old = all.find((x) => flat(x.value) === flat(c.value));
+    if (old) { old.score = Math.max(old.score, c.score) + 5; old.part = old.part || c.part; } else all.push({ ...c });
+  }
+  return all.sort((a, b) => b.score - a.score).slice(0, 6);
+}
+/* Crop, grey, stretch contrast; enlarge small text up to `target` px wide, shrink big photos to 1800 px.
+   invert: white letters on dark metal become dark on light, the way the reader wants them. */
+function scanPrepare(src, sx, sy, sw, sh, target = 1000, invert = false) {
+  const scale = sw < target ? Math.min(3, target / sw) : Math.min(1, 1800 / Math.max(sw, sh)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(sw * scale)); c.height = Math.max(1, Math.round(sh * scale));
+  const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  const img = g.getImageData(0, 0, c.width, c.height), d = img.data, hist = new Uint32Array(256);
+  for (let i = 0; i < d.length; i += 4) { const y = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000 | 0; d[i] = y; hist[y]++; }
+  let lo = 0, hi = 255, acc = 0, n = d.length / 4;
+  for (; lo < 255 && (acc += hist[lo]) < n * 0.02; lo++);
+  acc = 0; for (; hi > 0 && (acc += hist[hi]) < n * 0.02; hi--);
+  const span = Math.max(1, hi - lo);
+  for (let i = 0; i < d.length; i += 4) { let v = Math.max(0, Math.min(255, (d[i] - lo) * 255 / span)); if (invert) v = 255 - v; d[i] = d[i + 1] = d[i + 2] = v; }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+async function readBarcodesFrom(canvas) {
+  try {
+    const z = await zxing();
+    const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height);
+    return (await z.readBarcodes(data, { formats: SCAN_FORMATS, tryHarder: true, maxNumberOfSymbols: 4 })).filter((r) => r.text && r.text.trim().length >= 4).map((r) => ({ text: r.text.trim(), format: r.format || '' }));
+  } catch (e) { return []; }
+}
+let ocrMode = '7';
+async function ocrRead(w, canvas, psm) {
+  if (ocrMode !== psm) { await w.setParameters({ tessedit_pageseg_mode: psm }); ocrMode = psm; }
+  const { data } = await w.recognize(canvas);
+  return { text: data.text || '', conf: +data.confidence || 0 };
+}
+/* Someone who scanned once will likely scan again: get the reader ready while the form is being filled. */
+function warmScanner() {
+  try { if (localStorage.getItem('ap.scanUsed') !== '1') return; } catch (e) { return; }
+  setTimeout(() => { zxing().catch(() => {}); ocr().catch(() => {}); }, 900);
+}
+const SCAN_ICON = {
+  close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  torch: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8v5l-2 3v12h-4V10L8 7z"/><path d="M12 13v2"/></svg>',
+  photo: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>',
+};
+function scanNumber(done) {
+  let stream = null, timer = 0, busy = false, looping = false, closed = false;
+  try { localStorage.setItem('ap.scanUsed', '1'); } catch (e) { }
+  const box = document.createElement('div'); box.className = 'scanner'; box.id = 'scanner';
+  box.innerHTML = `<video id="scVideo" playsinline muted autoplay></video><canvas id="scStill" class="hidden"></canvas>
+    <div class="scframe" id="scFrame"><i></i><i></i><i></i><i></i></div>
+    <div class="schead"><button class="scicon" id="scClose" aria-label="${esc(T('Закрыть'))}">${SCAN_ICON.close}</button><b>${esc(T('Сканировать номер'))}</b><button class="scicon hidden" id="scTorch" aria-label="${esc(T('Фонарик'))}">${SCAN_ICON.torch}</button></div>
+    <p class="schint" id="scHint"></p>
+    <div class="scbar"><button class="scside" id="scFile"><span>${SCAN_ICON.photo}</span><em>${esc(T('Из фото'))}</em></button>
+      <button class="scshot" id="scShot"><span></span><em>${esc(T('Распознать'))}</em></button><i></i></div>
+    <div class="scres hidden" id="scRes"></div>`;
+  document.body.appendChild(box);
+  const video = $('scVideo'), hint = $('scHint');
+  const AIM = T('Номер — в рамку, одной строкой. Штрихкод читается сам.');
+  const stop = () => { clearInterval(timer); if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };
+  const close = () => { if (closed) return; closed = true; stop(); ocrNote = null; box.remove(); };
+  box._close = close;
+  const freeze = (src) => {  // keep the picture that was read on screen
+    const c = $('scStill'), w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height;
+    if (!w || !h) return;
+    c.width = w; c.height = h; c.getContext('2d').drawImage(src, 0, 0, w, h); c.classList.remove('hidden');
+  };
+  const setBusy = (on) => { busy = on; $('scShot').disabled = on; box.classList.toggle('busy', on); };
+  const show = (cands, note) => {
+    if (stream && video.videoWidth) freeze(video);
+    stop(); setBusy(false);
+    hint.textContent = '';
+    const top = cands[0], list = cands.length > 1 || (top && top.part) ? cands : [];
+    const answer = (value) => { const c = cands.find((x) => x.value === value); close(); done(value, c && c.part); };
+    const ask = () => {  // «is this the part number?» — a wrong number is worse than typing it by hand
+      $('scRes').innerHTML = `<h3>${esc(T(cands.length ? 'Номер' : 'Номер не найден'))}</h3>${note ? `<p class="note">${esc(note)}</p>` : ''}
+        ${list.map((c, i) => `<button class="btn wide cand" data-i="${i}"><b>${esc(c.value)}</b><span class="k">${esc(numberKind(c.value, c.format).label)}</span>${c.part ? `<span>${esc(T('уже в базе:'))} ${esc(c.part.name)}</span>` : ''}</button>`).join('')}
+        <input class="in" id="scVal" value="${esc(top ? top.value : '')}" autocapitalize="characters" autocomplete="off" aria-label="${esc(T('Серийный номер / артикул'))}">
+        <p class="kindline" id="scKind"></p>
+        <p class="q">${esc(T('Это номер детали?'))}</p>
+        <div class="grid2"><button class="btn" id="scNo">${esc(T('Не уверен'))}</button><button class="btn primary" id="scUse">${esc(T('Да, подставить'))}</button></div>
+        <button class="btn wide" id="scAgain" style="margin-top:8px">${esc(T('Сканировать ещё раз'))}</button>`;
+      const kindNow = () => { const v = $('scVal').value, c = cands.find((x) => x.value === v), k = numberKind(v, c && c.format); $('scKind').textContent = v.trim() ? k.label : ''; $('scKind').className = 'kindline ' + (k.kind === 'ean' || !k.kind ? 'warn' : 'ok'); };
+      $('scVal').addEventListener('input', kindNow); kindNow();
+      $('scRes').querySelectorAll('.cand').forEach((b) => b.addEventListener('click', () => { $('scVal').value = cands[+b.dataset.i].value; kindNow(); }));
+      $('scAgain').addEventListener('click', again);
+      $('scNo').addEventListener('click', unsure);
+      $('scUse').addEventListener('click', () => { const v = $('scVal').value.replace(/\s+/g, ' ').trim(); if (v) answer(v); });
+    };
+    const unsure = () => {  // what AGCO numbers look like, and what this one resembles
+      const v = $('scVal').value.replace(/\s+/g, ' ').trim(), c = cands.find((x) => x.value === v), k = numberKind(v, c && c.format);
+      $('scRes').innerHTML = `${v ? `<p class="kindline ${k.kind === 'ean' || !k.kind ? 'warn' : 'ok'}"><b>${esc(v)}</b> — ${esc(k.label)}</p>` : ''}${AGCO_HELP()}
+        <div class="grid2"><button class="btn" id="scFix">${esc(T('Исправить'))}</button><button class="btn primary" id="scAgain">${esc(T('Сканировать ещё раз'))}</button></div>
+        ${v ? `<button class="btn wide" id="scAnyway" style="margin-top:8px">${esc(T('Всё равно подставить'))} ${esc(v)}</button>` : ''}`;
+      $('scFix').addEventListener('click', () => { ask(); $('scVal').value = v || $('scVal').value; $('scVal').focus(); });
+      $('scAgain').addEventListener('click', again);
+      if (v) $('scAnyway').addEventListener('click', () => answer(v));
+    };
+    const again = () => { $('scRes').classList.add('hidden'); $('scStill').classList.add('hidden'); start(); };
+    $('scRes').classList.remove('hidden');
+    ask();
+  };
+  /* Barcodes with what they are: a part number in Code128/DataMatrix is used at once, a shop barcode (EAN) only
+     with a warning — the number printed on the label is what we want. */
+  const codeCands = (codes) => codes.reduce((all, c) => mergeCandidates(all, numberCandidates(c.text, c.format || true).map((x) => ({ ...x, format: c.format }))), []);
+  const isShop = (cands) => !cands.length || numberKind(cands[0].value, cands[0].format).kind === 'ean';
+  let shopCodes = [];
+  /* The strip (the frame) is read as a block first, then as one line, then in negative (light letters on dark
+     metal) — the next try only when the last found no clear number. A whole photo: block, scattered text, negative. */
+  const recognize = async (src, region, strip) => {
+    if (busy) return; setBusy(true);
+    try {
+      const [sx, sy, sw, sh] = region;
+      const canvas = scanPrepare(src, sx, sy, sw, sh, strip ? 1000 : 1400);
+      const codes = await readBarcodesFrom(canvas), fromCodes = codeCands(codes);
+      if (fromCodes.length && !isShop(fromCodes)) { show(fromCodes); return; }
+      shopCodes = mergeCandidates(shopCodes, fromCodes);
+      hint.textContent = T('Распознаю…');
+      ocrNote = (m) => { if (!closed) hint.textContent = m.status === 'recognizing text' ? T('Распознаю…') : T('Загружаю распознавание…'); };
+      const w = await ocr();
+      const passes = strip ? [['6', () => canvas], ['7', () => canvas], ['6', () => scanPrepare(src, sx, sy, sw, sh, 1000, true)]]
+        : [['6', () => canvas], ['11', () => canvas], ['6', () => scanPrepare(src, sx, sy, sw, sh, 1400, true)]];
+      let all = [];
+      for (const [psm, image] of passes) {
+        const r = await ocrRead(w, image(), psm);
+        if (closed) return;
+        window.__lastScanText = r.text; (window.__scanPasses = window.__scanPasses || []).push([psm, Math.round(r.conf), r.text.trim(), Math.round(performance.now())]);
+        all = mergeCandidates(all, numberCandidates(r.text, false, r.conf));
+        if (all.length && all[0].score >= 30) break;  // a clear number: no need to read again
+      }
+      if (shopCodes.length) all = mergeCandidates(all, shopCodes);  // last: the shop barcode, marked as such
+      const text = all.filter((c) => numberKind(c.value, c.format).kind !== 'ean');
+      show(all, text.length ? '' : shopCodes.length ? T('Найден только штрихкод товара. Наведите рамку на номер, напечатанный на этикетке.') : T('Подойдите ближе, чтобы номер был крупно и в рамке, или включите фонарик.'));
+    } catch (e) {
+      if (!closed) show([], T('Не удалось распознать.') + ' ' + (e && e.message ? e.message : ''));
+    } finally { if (!closed) setBusy(false); }
+  };
+  /* The frame on screen in the camera picture's pixels (video is object-fit: cover). kind 'text': the strip itself,
+     so lines above and below stay out of it; kind 'code': taller, so square codes (QR, DataMatrix) fit too. */
+  const region = (kind) => {
+    const vw = video.videoWidth, vh = video.videoHeight, r = video.getBoundingClientRect(), f = $('scFrame').getBoundingClientRect();
+    const s = Math.max(r.width / vw, r.height / vh), ox = (r.width - vw * s) / 2, oy = (r.height - vh * s) / 2;
+    const mx = f.width * 0.08, h = kind === 'code' ? Math.max(f.height * 2.6, f.width * 0.55) : f.height * 1.15;
+    const cy = f.top + f.height / 2 - r.top - oy;
+    const x = Math.max(0, (f.left - mx - r.left - ox) / s), y = Math.max(0, (cy - h / 2) / s);
+    return [x, y, Math.min(vw - x, (f.width + 2 * mx) / s), Math.min(vh - y, h / s)];
+  };
+  const start = async () => {
+    hint.textContent = AIM; shopCodes = [];
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      if (closed) { stop(); return; }
+      video.srcObject = stream; await video.play().catch(() => {});
+      const track = stream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
+      if (caps.torch) { $('scTorch').classList.remove('hidden'); $('scTorch').onclick = () => { $('scTorch').classList.toggle('on'); track.applyConstraints({ advanced: [{ torch: $('scTorch').classList.contains('on') }] }).catch(() => {}); }; }
+      if (caps.focusMode && caps.focusMode.includes('continuous')) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+      zxing().catch(() => {}); ocr().catch(() => {});  // warm up while the user aims
+      let tick = 0;
+      timer = setInterval(async () => {
+        if (busy || looping || !video.videoWidth || closed) return;
+        const size = [1100, 1500, 800][tick++ % 3];  // bars that one size misses, another usually reads
+        looping = true; const codes = await readBarcodesFrom(scanPrepare(video, ...region('code'), size)); looping = false;
+        if (!codes.length || closed || busy) return;
+        const cands = codeCands(codes);
+        if (!isShop(cands)) { show(cands); return; }
+        if (!shopCodes.some((c) => c.value === cands[0].value)) { shopCodes = mergeCandidates(shopCodes, cands); hint.textContent = T('Это штрихкод товара, а не номер детали. Наведите рамку на номер и нажмите круглую кнопку.'); }
+      }, 400);
+    } catch (e) {
+      hint.textContent = T('Камера недоступна. Разрешите Gearbin доступ к камере в настройках телефона или выберите фото.');
+      $('scShot').disabled = true;
+    }
+  };
+  $('scClose').addEventListener('click', close);
+  $('scShot').addEventListener('click', () => { if (video.videoWidth && !busy) recognize(video, region('text'), true); });
+  $('scFile').addEventListener('click', () => pickRaw(async (img) => { stop(); freeze(img); $('scRes').classList.add('hidden'); recognize(img, [0, 0, img.naturalWidth, img.naturalHeight], false); }));
+  start();
+}
+function pickRaw(cb) {  // a photo as it is (no shrinking), for reading a number from it
+  const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*';
+  input.addEventListener('change', () => { const f = input.files[0]; if (!f) return; const img = new Image(); img.onload = () => cb(img); img.src = URL.createObjectURL(f); });
+  input.click();
+}
+
+/* ================= Excel / CSV import ================= */
+async function unzip(buf) {
+  const v = new DataView(buf); let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('xlsx');
+  const count = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); const files = {};
+  for (let i = 0; i < count && v.getUint32(p, true) === 0x02014b50; i++) { const nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true); files[dec.decode(new Uint8Array(buf, p + 46, nl))] = { m: v.getUint16(p + 10, true), size: v.getUint32(p + 20, true), at: v.getUint32(p + 42, true) }; p += 46 + nl + xl + cl; }
+  return { names: Object.keys(files), async text(name) { const f = files[name]; if (!f) return null; const start = f.at + 30 + v.getUint16(f.at + 26, true) + v.getUint16(f.at + 28, true); const data = new Uint8Array(buf, start, f.size); if (f.m === 0) return dec.decode(data); return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); } };
+}
+const colIndex = (ref) => { let n = 0; for (const ch of ref.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+const tagEls = (el, n) => el.getElementsByTagName(n);
+async function readXlsx(buf) {
+  const zip = await unzip(buf), xml = (t) => new DOMParser().parseFromString(t, 'application/xml'), shared = [], ss = await zip.text('xl/sharedStrings.xml');
+  if (ss) for (const si of tagEls(xml(ss), 'si')) shared.push(Array.from(tagEls(si, 't')).map((t) => t.textContent).join(''));
+  const out = [];
+  for (const name of zip.names.filter((n) => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]))) {
+    const rows = [];
+    for (const row of tagEls(xml(await zip.text(name)), 'row')) {
+      const r = [];
+      for (const c of tagEls(row, 'c')) { const t = c.getAttribute('t'), vv = tagEls(c, 'v')[0]; let val = ''; if (t === 's') val = shared[+(vv && vv.textContent)] ?? ''; else if (t === 'inlineStr') val = Array.from(tagEls(c, 't')).map((x) => x.textContent).join(''); else if (vv) { val = vv.textContent; if (!t && /e/i.test(val) && Number.isInteger(+val)) val = BigInt(+val).toString(); } const ref = c.getAttribute('r'); r[ref ? colIndex(ref) : r.length] = val; }
+      rows[(+row.getAttribute('r') || rows.length + 1) - 1] = r;
+      if (rows.length > 10050) throw new Error('10000');
+    }
+    out.push(Array.from(rows, (r) => r || []));
+  }
+  return out;
+}
+function readCsv(buf) {
+  let text = dec.decode(buf); if (text.includes(String.fromCharCode(0xFFFD))) { try { text = new TextDecoder('windows-1251').decode(buf); } catch (e) {} }
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const first = text.split('\n')[0], d = [';', '\t', ','].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) { const ch = text[i]; if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; } else if (ch === '"') q = true; else if (ch === d) { row.push(cell); cell = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; } else cell += ch; }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return [rows];
+}
+const WORDS = { number: ['артикул', 'каталожний', 'каталожный', 'каталожний номер', 'каталожный номер', 'кат. номер', 'кат.номер', 'номер детали', 'номер деталі', 'номер запчастини', 'номер запчасти', 'oem', 'oem-артикул', 'part number', 'part no', 'part no.', 'partnumber', 'серийный номер / артикул', 'серійний номер / артикул', 'number', 'код товара', 'код товару'], name: ['наименование', 'найменування', 'назва', 'название', 'назва запчастини', 'название детали', 'наименование детали', 'найменування деталі', 'наименование товара', 'найменування товару', 'деталь', 'запчастина', 'description', 'name', 'опис'], qty: ['кол-во', 'количество', 'кількість', 'к-сть', 'к-ть', 'кол.', 'qty', 'quantity', 'сколько есть', 'остаток', 'залишок'], unit: ['од.виміру', 'од. виміру', 'од.', 'ед.изм', 'ед. изм', 'ед.изм.', 'ед. изм.', 'ед.', 'единица', 'одиниця', 'unit'], price: ['цена', 'ціна', 'цена за ед.', 'ціна за од.', 'price', 'unit price', 'цена закупки', 'ціна закупівлі'], notes: ['заметки', 'примечания', 'примечание', 'примітки', 'примітка', 'комментарий', 'коментар', 'notes'], spec: ['спецификация', 'специфікація', 'specification', 'размер', 'розмір'], dealer: ['информация о дилере', 'інформація про дилера', 'наличие', 'наявність', 'availability'], brand: ['бренд техники', 'бренд техніки', 'brand'], engine: ['модель двигателя', 'модель двигуна', 'engine model'], compat: ['совместимость', 'сумісність', 'compatibility', 'подходит к'], place: ['место', 'місце', 'место на складе', 'місце на складі', 'полка', 'стеллаж', 'location'], source: ['источник', 'джерело', 'source'], condition: ['состояние', 'стан', 'condition'], pos: ['п/п', '№', '№ п/п', 'n', 'no', 'поз.', 'поз', 'позиция', 'позиція', 'pos', 'pos.', 'item'], pack: ['количество в упаковке', 'кількість в упаковці', 'в упаковке', 'в упаковці', 'упаковка', 'pack', 'pack size'], sum: ['итоговая цена', 'сумма', 'сума', 'итого', 'всього', 'total', 'amount', 'line total'] };
+const CONTEXT = { brand: ['виробник', 'производитель', 'марка'], model: ['модель'], serial: ['серійний №', 'серийный №', 'серійний номер', 'серийный номер', 'с/н', 'зав. №', 'заводський №'], hours: ['напрацювання', 'наработка', 'моточаси', 'моточасы', 'м/г'] };
+const CLIENT = ['назва підприємства', 'название предприятия', 'замовник', 'заказчик', 'клієнт', 'клиент', 'господарство', 'хозяйство'];
+const UNITS = { 'шт': 'шт.', 'шт.': 'шт.', 'штук': 'шт.', 'штука': 'шт.', 'pcs': 'шт.', 'pc': 'шт.', 'ea': 'шт.', 'компл': 'компл.', 'компл.': 'компл.', 'к-т': 'компл.' };
+const NOT_ITEMS = /итого|всього|разом|всего|total|підпис|подпис|виконав|исполнит|замовник|заказчик|_{3,}/i, DEALER_CODES = /^\s*([A-Z]{2}\s+\d+\s+\d+\s*)+$/;
+const norm = (t) => String(t ?? '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim().toLowerCase().replace(/^[\s:*]+|[\s:*]+$/g, '').replace(/ё/g, 'е');
+const txt = (v) => String(v ?? '').replace(/ /g, ' ').trim();
+function matchColumns(row) {
+  const best = {}; row.forEach((value, col) => { const h = norm(value); if (!h || h.length > 60) return; for (const [f, w] of Object.entries(WORDS)) { const s = w.includes(h) ? 2 : w.some((x) => h.startsWith(x + ' ') || h.startsWith(x + ',')) ? 1 : 0; if (s && (!best[f] || s > best[f][0])) best[f] = [s, col]; } });
+  const taken = {}, used = new Set(); Object.entries(best).sort((a, b) => b[1][0] - a[1][0]).forEach(([f, [, c]]) => { if (!used.has(c)) { taken[f] = c; used.add(c); } }); return taken;
+}
+const TOTALS = /^(итого|всього|разом|всего|total)(\s|$)/i, DATE_RE = /(\d{1,2})[./](\d{1,2})[./](\d{4})(?:[\sT-]+(\d{1,2}):(\d{2}))?/;
+function findDate(texts) { for (const t of texts) { const m = String(t || '').match(DATE_RE); if (m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12) return `${m[1].padStart(2, '0')}.${m[2].padStart(2, '0')}.${m[3]}` + (m[4] ? ` ${m[4].padStart(2, '0')}:${m[5]}` : ''); } return ''; }
+function parseTable(sheets, file) {
+  let found = null;
+  for (const rows of sheets) { for (let i = 0; i < Math.min(rows.length, 40); i++) { const cols = matchColumns(rows[i] || []); if ('number' in cols && 'name' in cols) { found = { rows, header: i, cols }; break; } } if (found) break; }
+  if (!found) throw new Error({ uk: 'Не знайшов рядок із заголовками. Потрібні стовпці «Артикул» і «Назва».', en: 'No header row found. Columns "Part number" and "Name" are needed.' }[lang] || 'Не нашёл строку с заголовками. Нужны столбцы «Артикул» (или «Каталожний») и «Название» (или «Назва», «Наименование»).');
+  const { rows, header, cols } = found, info = { file };
+  for (const row of rows.slice(0, header)) { const f = (row || []).map(txt).find(Boolean); if (f && !info.title) info.title = f.replace(/\s{2,}/g, ' '); }
+  for (let i = 0; i < header; i++) { const below = rows[i + 1] || []; (rows[i] || []).forEach((value, col) => { const l = norm(value), u = i + 1 < header ? txt(below[col]) : ''; if (!l || !u) return; if (CLIENT.includes(l) && !info.client) info.client = u; for (const [k, ls] of Object.entries(CONTEXT)) if (ls.includes(l) && !info[k]) info[k] = u; }); }
+  const t = norm(info.title); info.kind = t.includes('дефект') ? 'defect' : (t.startsWith('cart') || t.includes('корзина') || t.includes('кошик')) ? 'cart' : 'table';
+  const get = (row, f) => cols[f] === undefined ? '' : txt(row[cols[f]]);
+  const head = rows[header] || [], docCols = [], byCol = {}, docRows = [], totals = [], dates = [];
+  for (let c = 0; c < head.length; c++) if (txt(head[c])) docCols.push(c);
+  Object.entries(cols).forEach(([f, c]) => { byCol[c] = f; });
+  const items = [], byKey = {}, loose = [];
+  for (const row of rows.slice(header + 1)) {
+    if (!row) continue;
+    const texts = Array.from(row, txt), filled = texts.filter(Boolean);
+    if (!filled.length) continue;
+    if (filled.some((x) => TOTALS.test(norm(x)))) { totals.push(get(row, 'sum') || get(row, 'price') || [...filled].reverse().find((x) => /\d/.test(x)) || ''); continue; }
+    if (filled.length === 1 && DATE_RE.test(filled[0]) && !get(row, 'name')) { dates.push(filled[0]); continue; }
+    const number = get(row, 'number'), name = get(row, 'name');
+    if (NOT_ITEMS.test(name || filled[0]) || WORDS.number.includes(norm(number))) continue;
+    if (name || number) docRows.push(docCols.map((c) => texts[c] || ''));
+    if (!name || (!number && name.length > 80)) continue;
+    const notes = []; if (get(row, 'spec')) notes.push(get(row, 'spec')); const pk = get(row, 'pack'); if (pk && num(pk) > 1) notes.push('В упаковке: ' + pk); if (get(row, 'price')) notes.push('Цена: ' + get(row, 'price')); const dl = get(row, 'dealer'); if (dl && !DEALER_CODES.test(dl)) notes.push(dl); if (get(row, 'notes')) notes.push(get(row, 'notes'));
+    const machine = [info.brand, info.model].filter(Boolean).join(' '), cnd = norm(get(row, 'condition'));
+    const it = { number, name, notes: notes.join(' · '), unit: UNITS[norm(get(row, 'unit'))] || get(row, 'unit') || 'шт.', qty: Math.max(0, num((get(row, 'qty').match(/^\d+([.,]\d+)?/) || ['0'])[0])), brand: get(row, 'brand') || info.brand || '', engine: get(row, 'engine'), place: get(row, 'place'), condition: /б\/у|б\/в|used|вжив/.test(cnd) ? 'used' : 'new', compat: get(row, 'compat') || (info.kind === 'defect' && machine ? machine + (info.serial ? ` (с/н ${info.serial})` : '') : ''), source: get(row, 'source') || (info.kind === 'defect' ? 'Дефектний акт' + (info.client ? ': ' + info.client : '') : file) };
+    const k = number ? keyOf(number) : 'name:' + nameKey(name); if (byKey[k]) { byKey[k].qty += it.qty; continue; } byKey[k] = it; items.push(it); if (!number) loose.push(it);
+  }
+  if (!items.length) throw new Error({ uk: 'У файлі немає рядків з назвою деталі.', en: 'The file has no rows with a part name.' }[lang] || 'В файле нет строк с названием детали.');
+  info.date = findDate(dates.concat([info.title || '']));
+  info.title = (info.title || '').replace(/\s+(від|вiд|от|from)\s*$/i, '').trim();
+  if (info.kind === 'cart') { const m = info.title.match(/\(([0-9A-Fa-f-]{8,})\)/); info.ref = m ? m[1] : ''; items.forEach((i) => { if (i.source === file) i.source = 'Корзина дилера' + (info.date ? ' ' + info.date.slice(0, 10) : ''); }); }
+  info.total = totals.length ? totals[totals.length - 1] : '';
+  const keep = docCols.map((c, i) => i).filter((i) => docRows.some((r) => r[i]));
+  const columns = keep.map((i) => [byCol[docCols[i]] || '', txt(head[docCols[i]])]), dr = docRows.map((r) => keep.map((i) => r[i]));
+  const doc = { kind: info.kind, title: info.title, ref: info.ref || '', date: info.date, client: info.client || '', brand: info.brand || '', model: info.model || '', serial: info.serial || '', hours: info.hours || '', file, total: info.total, currency: dr.some((r) => r.some((v) => v.includes('€'))) ? '€' : '', columns, rows: dr };
+  return { items, info, loose, doc };
+}
+async function docUid(doc) {
+  const text = JSON.stringify([doc.kind, doc.title, doc.date, doc.client, doc.serial, doc.columns, doc.rows]);
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(text)));
+  return Array.from(hash.slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+let fileMode = 'import';
+$('fileXlsx').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const buf = await f.arrayBuffer(), ext = f.name.toLowerCase().split('.').pop();
+    if (fileMode === 'restore' || fileMode === 'transfer' || ext === 'json') { const text = dec.decode(buf); if (text.includes('"agroparts-transfer"')) transferIn(text); else restore(text); return; }
+    if (ext === 'xls') throw new Error('XLS → .xlsx');
+    preview(parseTable(ext === 'csv' ? readCsv(buf) : await readXlsx(buf), f.name));
+  } catch (x) { openSheet(`<h2>${esc(T('Не получилось прочитать файл'))}</h2><p class="err">${esc(x.message || x)}</p><button class="btn wide" id="ok">${esc(T('Понятно'))}</button>`, () => $('ok').addEventListener('click', closeSheet)); }
+});
+const KIND = { cart: 'Заказ из корзины дилера', defect: 'Дефектный акт', table: 'Таблица деталей', repair: 'Ремонт', storage: 'Хранение', sale: 'Продажа (реализация)', order: 'Заказ (закупка)', other: 'Своя вкладка' };
+function docFacts(d) {
+  return [['Тип', T(KIND[d.kind] || KIND.table)], ['Номер', d.ref], ['Дата', d.date], ['Клиент', d.client], ['Техника', [d.brand, d.model].filter(Boolean).join(' ')], ['Серийный №', d.serial], ['Моточасы', d.hours], ['Итого', d.total], ['Файл', d.file]].filter(([, v]) => v);
+}
+const factsHtml = (d) => `<div class="dfacts">${docFacts(d).map(([k, v]) => `<b>${esc(T(k))}</b><span>${esc(v)}</span>`).join('')}</div>`;
+const numCol = (d) => (d.columns || []).findIndex(([k]) => k === 'number');
+function docTable(d, states) {
+  const n = numCol(d), wide = new Set(['name', 'dealer', 'notes', 'spec']);
+  return `<div class="dt"><table><tr>${(d.columns || []).map(([, t]) => `<th>${esc(t)}</th>`).join('')}${states ? `<th>${esc(T('Склад'))}</th>` : ''}</tr>${(d.rows || []).map((r, i) => {
+    const extra = n >= 0 && !r[n];
+    return `<tr${extra ? ' class="extra"' : ''}>${r.map((v, c) => `<td${wide.has((d.columns[c] || [])[0]) ? ' class="w"' : ''}>${esc(v)}</td>`).join('')}${states ? `<td class="${states[i][1]}">${esc(states[i][0])}</td>` : ''}</tr>`;
+  }).join('')}</table></div>`;
+}
+const nameCol = (d) => (d.columns || []).findIndex(([k]) => k === 'name');
+function stockStates(d) {
+  const n = numCol(d), m = nameCol(d);
+  return (d.rows || []).map((r) => { const p = findLocal(n >= 0 ? r[n] : '', m >= 0 ? r[m] : ''); if (!p) return [T('нет в базе'), 'no']; return p.qty > 0 ? [`${fmt(p.qty)} ${T(p.unit || 'шт.')}`, 'ok'] : [T('нет на складе'), 'no']; });
+}
+function preview({ items, info, loose, doc }) {
+  const fresh = items.filter((i) => !findLocal(i.number, i.name)).length, n = numCol(doc), m = nameCol(doc);
+  const states = doc.rows.map((r) => findLocal(n >= 0 ? r[n] : '', m >= 0 ? r[m] : '') ? [T('уже есть'), 'no'] : [T('+ новая'), 'ok']);
+  openSheet(`<h2>${esc(doc.title || info.file)}</h2>${factsHtml(doc)}
+    <div class="stats"><span>${esc(T('Деталей в файле:'))} <b>${items.length}</b></span><span>${esc(T('Новых:'))} <b>${fresh}</b></span><span>${esc(T('Уже есть:'))} <b>${items.length - fresh}</b></span></div>
+    ${loose.length ? `<div class="loose"><h3>${esc(T('Без артикула'))} · ${loose.length}</h3><p class="note">${esc(T('Добавятся по названию. Можно уточнить — например, дописать марку масла после названия.'))}</p>
+      ${loose.map((it, k) => `<div class="lrow"><input class="in" id="ln${k}" value="${esc(it.name)}" autocomplete="off" aria-label="${esc(T('Название'))}"><span>${esc(fmt(it.qty))} ${esc(T(it.unit || 'шт.'))}</span></div>`).join('')}</div>` : ''}
+    ${docTable(doc, states)}
+    <label class="check"><input type="checkbox" id="addStock" ${info.kind === 'defect' ? '' : 'checked'}>${esc(T('Добавить количество на склад'))}</label><p class="note" id="stockNote"></p>
+    <div class="grid2"><button class="btn" id="pvCancel">${esc(T('Отмена'))}</button><button class="btn primary" id="pvGo">${esc(T('Импортировать'))}</button></div>`, () => {
+    const sync = () => { $('stockNote').textContent = T('Детали, которые уже есть, не дублируются.') + ' ' + T('Документ целиком сохранится в разделе «Документы».') + ' ' + ($('addStock').checked ? T('Количество из файла прибавится к остатку.') : info.kind === 'defect' ? T('Это дефектный акт: количество — сколько нужно на ремонт, на склад оно не идёт.') : ''); };
+    $('addStock').addEventListener('change', sync); sync();
+    $('pvCancel').addEventListener('click', closeSheet);
+    $('pvGo').addEventListener('click', async () => {
+      loose.forEach((it, k) => { const v = $('ln' + k).value.replace(/\s+/g, ' ').trim(); if (v) it.name = v.slice(0, 200); });
+      const stock = $('addStock').checked;
+      let added = 0, had = 0;
+      for (const i of items) {
+        const p = findLocal(i.number, i.name);
+        if (p) { had++; if (stock && i.qty) { p.qty = (p.qty || 0) + i.qty; log(p.id, i.qty, 'импорт', info.file); } continue; }
+        const np = { id: uid(), number: i.number, name: i.name, brand: i.number ? i.brand : '', engine: i.engine, condition: i.condition, wear: '', place: i.place, notes: i.notes, compat: i.number ? i.compat : '', source: i.source, unit: i.unit, qty: stock ? i.qty : 0, photo: null, created: Date.now(), updated: Date.now() };
+        db.parts.push(np); added++; if (np.qty) log(np.id, np.qty, 'импорт', info.file);
+      }
+      doc.uid = await docUid(doc); doc.created = new Date().toISOString().slice(0, 19);
+      const fresh = !db.docs.some((d) => d.uid === doc.uid); if (fresh) db.docs.push(doc);
+      db.openTabs = db.openTabs || []; if (!db.openTabs.includes(doc.uid)) db.openTabs.push(doc.uid); docTab = doc.uid;
+      await persist(); closeSheet(); go('catalog'); toast(`${T('Добавлено новых:')} ${added}. ${T('Уже были:')} ${had}.` + (fresh ? ' ' + T('Документ сохранён.') : ''));
+    });
+  });
+}
+
+/* ================= documents ================= */
+function renderDocs(v) {
+  const docs = db.docs.slice().reverse();
+  if (!docs.length) { v.innerHTML = `<div class="empty glass"><div style="color:#af52de">${ICON.doc}</div><h2>${esc(T('Документов пока нет'))}</h2><p>${esc(T('Загрузите корзину дилера или дефектный акт — файл сохранится здесь целиком: все столбцы, цены, итог.'))}</p><div style="display:grid;gap:10px;max-width:340px;margin:0 auto"><button class="btn primary" data-act="import">${esc(T('Импорт из Excel'))}</button></div></div>`; return; }
+  v.innerHTML = docs.map((d) => { const n = numCol(d), count = (d.rows || []).filter((r) => n >= 0 && r[n]).length, extra = d.client || [d.brand, d.model].filter(Boolean).join(' ');
+    return `<button class="docrow glass" data-doc="${esc(d.uid)}">${d.total ? `<em>${esc(d.total)}</em>` : ''}<b>${esc(T(KIND[d.kind] || KIND.table))}${extra ? ' · ' + esc(extra) : ''}</b><span>${esc(d.date || (d.created || '').slice(0, 10).split('-').reverse().join('.'))} · ${count} ${esc(T('поз.'))} · ${esc(d.ref || d.title || '')}</span><span>${esc(d.file || '')}</span></button>`; }).join('');
+}
+function showDoc(d) {
+  const n = numCol(d), count = (d.rows || []).filter((r) => n >= 0 && r[n]).length, extra = (d.rows || []).length - count;
+  openSheet(`<h2>${esc(d.title || d.file)}</h2>${factsHtml(d)}${docTable(d, stockStates(d))}
+    <p class="note">${esc(T('Позиций с артикулом:'))} ${count}${extra ? ` · ${esc(T('без артикула:'))} ${extra}` : ''}${d.total ? ` · <b style="color:var(--ink)">${esc(T('Итого:'))} ${esc(d.total)}</b>` : ''}</p>
+    <button class="btn primary wide" id="dTab" style="margin-bottom:10px">${esc(T('Открыть вкладкой в каталоге'))}</button><div class="grid2"><button class="btn" id="dDel">${esc(T('Удалить'))}</button><button class="btn" id="dXls">${esc(T('В Excel'))}</button></div><button class="btn wide" id="dClose" style="margin-top:10px">${esc(T('Закрыть'))}</button>`, () => {
+    $('dClose').addEventListener('click', closeSheet);
+    $('dTab').addEventListener('click', () => { closeSheet(); openDocTab(d.uid); });
+    $('dXls').addEventListener('click', () => exportDoc(d));
+    $('dDel').addEventListener('click', async (e) => { if (!e.target.dataset.sure) { e.target.dataset.sure = '1'; e.target.textContent = T('Точно удалить?'); return; } db.docs = db.docs.filter((x) => x.uid !== d.uid); db.openTabs = (db.openTabs || []).filter((u) => u !== d.uid); if (docTab === d.uid) docTab = ''; await persist(); closeSheet(); render(); toast(T('Документ удалён')); });
+  });
+}
+
+/* ================= Excel (.xlsx) ================= */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {
+  const parts = [], central = []; let offset = 0;
+  for (const [name, data] of files) {
+    const nb = enc.encode(name), crc = crc32(data), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nb.length, true);
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, offset, true);
+    parts.push(new Uint8Array(h.buffer), nb, data); central.push(new Uint8Array(c.buffer), nb); offset += 30 + nb.length + data.length;
+  }
+  const size = central.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, offset, true);
+  const all = [...parts, ...central, new Uint8Array(e.buffer)], out = new Uint8Array(all.reduce((a, b) => a + b.length, 0)); let at = 0; for (const a of all) { out.set(a, at); at += a.length; } return out;
+}
+const xmlEsc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+const colName = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+function sheetXml({ rows, bold, freeze }) {
+  const widths = []; rows.forEach((r) => r.forEach((v, i) => { widths[i] = Math.max(widths[i] || 0, String(v ?? '').length); }));
+  const cols = widths.length ? '<cols>' + widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.min(60, Math.max(6, (w || 0) + 2))}" customWidth="1"/>`).join('') + '</cols>' : '';
+  const pane = freeze ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${freeze}" topLeftCell="A${freeze + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` : '';
+  const body = rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => { if (v === '' || v === null || v === undefined) return ''; const ref = colName(ci) + (ri + 1), st = bold.has(ri) ? ' s="1"' : ''; return typeof v === 'number' && isFinite(v) ? `<c r="${ref}"${st}><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`; }).join('') + '</row>').join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${pane}${cols}<sheetData>${body}</sheetData></worksheet>`;
+}
+function xlsxBytes(sheets) {
+  const NS = 'http://schemas.openxmlformats.org', rel = NS + '/officeDocument/2006/relationships';
+  const files = [
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${NS}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${rel}"><sheets>${sheets.map((s, i) => `<sheet name="${xmlEsc(s.name.replace(/[[\]:*?/\\]/g, ' ').slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS}/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="${rel}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]
+  ].map(([n, t]) => [n, enc.encode(t)]);
+  return zipStore(files.concat(sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, enc.encode(sheetXml(s))])));
+}
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+function saveBytes(name, mime, u8) {
+  if (window.Android && Android.saveBase64) { Android.saveBase64(name, mime, b64(u8)); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u8], { type: mime })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+const cellNum = (v) => { const t = String(v ?? '').trim().replace(',', '.'); return /^-?\d{1,12}(\.\d{1,6})?$/.test(t) ? +t : String(v ?? ''); };
+function exportXlsx() {
+  const head = ['Артикул', 'Название', 'Количество', 'Ед.', 'Место на складе', 'Бренд техники', 'Модель двигателя', 'Состояние', 'Подходит к', 'Примечания', 'Источник'].map(T);
+  const line = (p) => [p.number, p.name, p.qty || 0, T(p.unit || 'шт.'), p.place, p.brand, p.engine, p.condition === 'used' ? T('Б/У') + (p.wear ? ' ' + p.wear : '') : T('Новое'), p.compat, p.notes, p.source];
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const stock = db.parts.filter((p) => p.qty > 0).sort((a, b) => (a.place || '~').localeCompare(b.place || '~') || byName(a, b));
+  saveBytes(`Gearbin-${stamp()}.xlsx`, XLSX_MIME, xlsxBytes([{ name: T('Склад'), rows: [head].concat(stock.map(line)), bold: new Set([0]), freeze: 1 }, { name: T('Каталог'), rows: [head].concat(db.parts.slice().sort(byName).map(line)), bold: new Set([0]), freeze: 1 }]));
+}
+function exportDoc(d) {
+  const facts = docFacts(d).map(([k, v]) => [T(k), v]), cols = d.columns || [], numeric = new Set(d.own ? ['qty', 'pack', 'pos', 'price', 'sum'] : ['qty', 'pack', 'pos']);
+  const rows = [[d.title || d.file]].concat(facts, [[]], [cols.map(([, t]) => t)], (d.rows || []).map((r) => r.map((v, i) => numeric.has((cols[i] || [])[0]) ? cellNum(v) : v)));
+  const bold = new Set([0, facts.length + 2]);
+  if (d.total) { const line = cols.map(() => ''), si = Math.max(cols.findIndex(([k]) => k === 'sum'), cols.findIndex(([k]) => k === 'price'), 0), ni = Math.max(cols.findIndex(([k]) => k === 'name'), 0); line[si] = d.total; if (ni !== si) line[ni] = T('ИТОГО'); rows.push(line); bold.add(rows.length - 1); }
+  saveBytes((d.file || d.title || 'document').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.xlsx', XLSX_MIME, xlsxBytes([{ name: T(KIND[d.kind] || KIND.table), rows, bold, freeze: facts.length + 3 }]));
+}
+
+/* ================= PC <-> phone transfer ================= */
+function askPw(title, text, confirm, done) {
+  openSheet(`<h2>${esc(T(title))}</h2><p class="sub">${esc(T(text))}</p><input class="in" id="tPw" type="password" autocomplete="off">${confirm ? `<label class="lbl">${esc(T('Повторите пароль'))}</label><input class="in" id="tPw2" type="password" autocomplete="off">` : ''}<p class="err" id="tErr"></p><div class="grid2"><button class="btn" id="tNo">${esc(T('Отмена'))}</button><button class="btn primary" id="tYes">OK</button></div>`, () => {
+    $('tNo').addEventListener('click', closeSheet);
+    $('tYes').addEventListener('click', async () => { const pw = $('tPw').value; if (pw.length < 4) { $('tErr').textContent = T('Минимум 4 символа'); return; } if (confirm && pw !== $('tPw2').value) { $('tErr').textContent = T('Пароли не совпадают'); return; } $('tYes').disabled = true; try { await done(pw); } catch (x) { $('tErr').textContent = x.message || T('Неверный пароль или повреждённый файл'); } finally { const b = $('tYes'); if (b) b.disabled = false; } });
+  });
+}
+function transferOut() {
+  askPw('Перенос на компьютер', 'Придумайте пароль для файла (минимум 4 символа). Его нужно будет ввести на компьютере.', true, async (pw) => {
+    const parts = [];
+    for (const p of db.parts) parts.push({ number: p.number, name: p.name, maker: p.maker || '', brand: p.brand || '', engine: p.engine || '', wear: p.wear || '', notes: p.notes || '', category: '', source: p.source || '', photo_url: '', price_buy: '', price_sell: '', condition: p.condition === 'used' ? 'used' : 'new', compat: p.compat || '', catalog: '', qty: p.qty || 0, unit: p.unit || 'шт.', place: p.place || '', photo: (await loadPhoto(p.photo)) || '' });
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pwKey(pw, salt), enc.encode(JSON.stringify({ parts, documents: db.docs }))));
+    const ver = window.Android && Android.version ? Android.version() : '';
+    closeSheet();
+    saveFile(`Gearbin-transfer-${stamp()}.json`, 'application/json', JSON.stringify({ format: 'agroparts-transfer', v: 1, made: new Date().toISOString().slice(0, 19), from: 'android', app: 'Gearbin ' + ver, parts: parts.length, documents: db.docs.length, salt: b64(salt), iv: b64(iv), data: b64(data) }));
+  });
+}
+function transferIn(text) {
+  let file; try { file = JSON.parse(text); if (file.format !== 'agroparts-transfer') throw 0; } catch (e) { toast(T('Это не файл переноса Gearbin.')); return; }
+  askPw('Перенос с компьютера', 'Пароль, который вы придумали, когда сохраняли файл:', false, async (pw) => {
+    let payload;
+    try { payload = JSON.parse(dec.decode(new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(file.iv) }, await pwKey(pw, unb64(file.salt)), unb64(file.data))))); } catch (x) { throw new Error(T('Неверный пароль или повреждённый файл')); }
+    const list = (payload.parts || []).filter((r) => r && txt(r.name));
+    // new documents; an own tab also when the computer's copy was changed later than this one
+    const newer = (d) => { const x = db.docs.find((y) => y.uid === d.uid); return !x || !!(d.own && x.own && Number(d.updated || 0) > Number(x.updated || 0)); };
+    const docs = (payload.documents || []).filter((d) => d && d.uid && Array.isArray(d.rows) && newer(d));
+    const had = list.filter((r) => findLocal(txt(r.number), txt(r.name))).length;
+    openSheet(`<h2>${esc(T('Перенос с компьютера'))}</h2><p class="sub">${esc(T('Сделан:'))} ${esc(String(file.made || '').slice(0, 16).replace('T', ' '))}</p>
+      <div class="stats"><span>${esc(T('Деталей в файле:'))} <b>${list.length}</b></span><span>${esc(T('Новых:'))} <b>${list.length - had}</b></span><span>${esc(T('Уже есть:'))} <b>${had}</b></span><span>${esc(T('Новых документов:'))} <b>${docs.length}</b></span></div>
+      <label class="check"><input type="checkbox" id="tUpd">${esc(T('Обновить остатки у деталей, которые уже есть'))}</label>
+      <p class="note">${esc(T('Новые детали добавятся вместе с количеством и фото. У уже существующих дополнятся пустые поля; остаток меняется, только если отмечено выше.'))}</p>
+      <div class="grid2"><button class="btn" id="tNo2">${esc(T('Отмена'))}</button><button class="btn primary" id="tGo">${esc(T('Загрузить'))}</button></div>`, () => {
+      $('tNo2').addEventListener('click', closeSheet);
+      $('tGo').addEventListener('click', async () => {
+        $('tGo').disabled = true;
+        const upd = $('tUpd').checked;
+        let added = 0, existing = 0, changed = 0, photos = 0;
+        const photoOf = async (r) => { if (typeof r.photo === 'string' && /^data:image\/[a-z+.-]+;base64,/.test(r.photo) && r.photo.length < 20e6) { const id = uid(); await savePhoto(id, r.photo); photos++; return id; } return null; };
+        for (const r of list) {
+          const number = txt(r.number), qty = Math.max(0, num(r.qty)), p = findLocal(number, txt(r.name));
+          if (!p) {
+            const np = { id: uid(), number, name: txt(r.name), maker: txt(r.maker), brand: txt(r.brand), engine: txt(r.engine), condition: r.condition === 'used' ? 'used' : 'new', wear: txt(r.wear), place: txt(r.place), notes: txt(r.notes), compat: txt(r.compat), source: txt(r.source), unit: txt(r.unit) || 'шт.', qty, photo: await photoOf(r), created: Date.now(), updated: Date.now() };
+            db.parts.push(np); added++; if (qty) log(np.id, qty, 'перенос');
+          } else {
+            existing++;
+            for (const k of ['brand', 'engine', 'wear', 'place', 'notes', 'compat', 'source', 'maker']) if (!p[k] && txt(r[k])) p[k] = txt(r[k]);
+            if (!p.photo) p.photo = await photoOf(r);
+            if (upd && Math.abs((p.qty || 0) - qty) > 1e-9) { log(p.id, qty - (p.qty || 0), 'перенос'); p.qty = qty; changed++; }
+            p.updated = Date.now();
+          }
+        }
+        docs.forEach((d) => { const i = db.docs.findIndex((x) => x.uid === d.uid); if (i >= 0) db.docs[i] = d; else db.docs.push(d); });
+        await persist(); closeSheet(); go('catalog');
+        toast(`${T('Добавлено новых:')} ${added}. ${T('Уже были:')} ${existing}. ${T('Документов:')} ${docs.length}.` + (changed ? ` ${T('Изменён остаток:')} ${changed}.` : ''));
+      });
+    });
+  });
+}
+
+/* ================= export, backup, password ================= */
+window.__saved = (ok) => toast(T(ok ? 'Копия сохранена' : 'Файл не сохранён'));
+function saveFile(name, mime, text) {
+  if (window.Android && Android.saveText) { Android.saveText(name, mime, text); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+const stamp = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const csvCell = (v) => /[;"\n]/.test(String(v ?? '')) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v ?? '');
+function exportCsv() {
+  const head = ['Артикул', 'Название', 'Количество', 'Ед.', 'Место на складе', 'Бренд техники', 'Модель двигателя', 'Состояние', 'Совместимость', 'Примечания', 'Источник'];
+  const lines = [head].concat(db.parts.map((p) => [p.number, p.name, String(p.qty || 0).replace('.', ','), p.unit, p.place, p.brand, p.engine, p.condition === 'used' ? 'Б/У ' + (p.wear || '') : 'Новое', p.compat, p.notes, p.source]));
+  saveFile(`Gearbin-${stamp()}.csv`, 'text/csv', String.fromCharCode(0xFEFF) + lines.map((r) => r.map(csvCell).join(';')).join('\r\n'));
+}
+const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const boxOut = (b) => ({ iv: b64(b.iv), ct: b64(b.ct) }), boxIn = (b) => ({ iv: unb64(b.iv), ct: unb64(b.ct) });
+async function backup() {
+  const photos = {}; for (const k of await kkeys()) if (String(k).startsWith('photo:')) photos[k] = boxOut(await kget(k));
+  const file = { format: 'agroparts-mobile-backup', v: 1, made: new Date().toISOString(), salt: b64(await kget('salt')), wrapped: boxOut(await kget('wrapped')), data: boxOut(await seal(master, enc.encode(JSON.stringify(db)))), photos };
+  saveFile(`Gearbin-${stamp()}.agroparts.json`, 'application/json', JSON.stringify(file));
+}
+function restore(text) {
+  let file; try { file = JSON.parse(text); if (file.format !== 'agroparts-mobile-backup') throw 0; } catch (e) { toast(T('Неверный пароль или повреждённый файл')); return; }
+  openSheet(`<h2>${esc(T('Восстановить из копии'))}</h2><p class="sub">${esc(T('Это заменит текущую базу. Продолжить?'))}</p><label class="lbl">${esc(T('Пароль от копии'))}</label><input class="in" id="rPw" type="password"><p class="err" id="rErr"></p><div class="grid2"><button class="btn" id="rNo">${esc(T('Отмена'))}</button><button class="btn primary" id="rYes">${esc(T('Да, восстановить'))}</button></div>`, () => {
+    $('rNo').addEventListener('click', closeSheet);
+    $('rYes').addEventListener('click', async () => {
+      try {
+        const key = await crypto.subtle.importKey('raw', await open(await pwKey($('rPw').value, unb64(file.salt)), boxIn(file.wrapped)), 'AES-GCM', false, ['decrypt']);
+        const data = JSON.parse(dec.decode(await open(key, boxIn(file.data))));
+        for (const k of await kkeys()) if (String(k).startsWith('photo:')) await kdel(k);
+        for (const [k, b] of Object.entries(file.photos || {})) await kset(k, await seal(master, await open(key, boxIn(b))));
+        db = { parts: data.parts || [], history: data.history || [], docs: data.docs || [] }; for (const k in photoCache) delete photoCache[k];
+        await persist(); closeSheet(); go('catalog'); toast(T('База восстановлена'));
+      } catch (x) { $('rErr').textContent = T('Неверный пароль или повреждённый файл'); }
+    });
+  });
+}
+function changePassword() {
+  openSheet(`<h2>${esc(T('Сменить пароль'))}</h2><label class="lbl">${esc(T('Старый пароль'))}</label><input class="in" id="cOld" type="password"><label class="lbl">${esc(T('Новый пароль'))}</label><input class="in" id="cNew" type="password"><label class="lbl">${esc(T('Повторите пароль'))}</label><input class="in" id="cNew2" type="password"><p class="err" id="cErr"></p><div class="grid2"><button class="btn" id="cNo">${esc(T('Отмена'))}</button><button class="btn primary" id="cYes">${esc(T('Сохранить'))}</button></div>`, () => {
+    $('cNo').addEventListener('click', closeSheet);
+    $('cYes').addEventListener('click', async () => {
+      const n = $('cNew').value; if (n.length < 4) { $('cErr').textContent = T('Минимум 4 символа'); return; } if (n !== $('cNew2').value) { $('cErr').textContent = T('Пароли не совпадают'); return; }
+      try { await open(await pwKey($('cOld').value, await kget('salt')), await kget('wrapped')); } catch (x) { $('cErr').textContent = T('Неверный пароль'); return; }
+      const salt = crypto.getRandomValues(new Uint8Array(16)); await kset('wrapped', await seal(await pwKey(n, salt), rawMaster)); await kset('salt', salt);
+      closeSheet(); toast(T('Пароль изменён'));
+    });
+  });
+}
+
+/* ================= events ================= */
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab]'); if (t) { go(t.dataset.tab); return; }
+  if (e.target.closest('[data-fnew]')) { ownTabSheet(null); return; }
+  const fc = e.target.closest('[data-fclose]'); if (fc) { closeDocTab(fc.dataset.fclose); return; }
+  const ft = e.target.closest('[data-ftab]'); if (ft) { docTab = ft.dataset.ftab; quick = 'all'; brand = ''; render(); window.scrollTo(0, 0); return; }
+  const dt = e.target.closest('[data-dt]'); if (dt) { const d = db.docs.find((x) => x.uid === docTab); if (!d) return; if (dt.dataset.dt === 'table') showDoc(d); else compatRun(d); return; }
+  const qk = e.target.closest('[data-quick]'); if (qk) { quick = qk.dataset.quick; brand = ''; renderChrome(); render(); return; }
+  const br = e.target.closest('[data-brand]'); if (br) { brand = brand === br.dataset.brand ? '' : br.dataset.brand; quick = 'all'; render(); return; }
+  const gt = e.target.closest('[data-goto]'); if (gt) { const [tb, q] = gt.dataset.goto.split(':'); go(tb); quick = q; render(); return; }
+  const dr = e.target.closest('[data-doc]'); if (dr) { const d = db.docs.find((x) => x.uid === dr.dataset.doc); if (d) showDoc(d); return; }
+  const row = e.target.closest('[data-part]'); if (row) { const p = db.parts.find((x) => x.id === row.dataset.part); if (p) showPart(p); return; }
+  const a = e.target.closest('[data-act]'); if (!a || !master) return;
+  const act = a.dataset.act;
+  if (act === 'import') { fileMode = 'import'; $('fileXlsx').click(); }
+  if (act === 'restore') { fileMode = 'restore'; $('fileXlsx').click(); }
+  if (act === 'add') editPart(null);
+  if (act === 'export') exportXlsx();
+  if (act === 'toPc') transferOut();
+  if (act === 'fromPc') { fileMode = 'transfer'; $('fileXlsx').click(); }
+  if (act === 'backup') backup();
+  if (act === 'password') changePassword();
+  if (act === 'lock') lockNow();
+  if (act === 'licenses') { fetch('scan/THIRD-PARTY-LICENSES.txt').then((r) => r.text()).then((t) => openSheet(`<h2>${esc(T('Открытые компоненты'))}</h2><pre style="white-space:pre-wrap;font-size:12px">${esc(t)}</pre><button class="btn wide" id="licOk">OK</button>`, () => $('licOk').addEventListener('click', closeSheet))).catch(() => {}); return; }
+  if (act === 'net') { setNet(!netAllowed()); render(); toast(T(netAllowed() ? 'Интернет разрешён' : 'Интернет выключен')); }
+});
+$('fab').addEventListener('click', () => editPart(null));
+$('lockBtn').addEventListener('click', lockNow);
+$('moreBtn').addEventListener('click', () => openSheet(`<h2>${esc(T('Ещё'))}</h2><div class="set"><button class="btn" data-act="import">${esc(T('Импорт из Excel'))}</button><button class="btn" data-act="export">${esc(T('Экспорт в Excel'))}</button><button class="btn" data-act="toPc">${esc(T('Перенос на компьютер'))}</button><button class="btn" data-act="backup">${esc(T('Резервная копия'))}</button></div>`, (s) => s.addEventListener('click', (e) => { if (e.target.closest('[data-act]')) setTimeout(closeSheet, 0); })));
+$('q').addEventListener('input', (e) => { query = e.target.value; render(); });
+showLogin();
+}
+</script>
+<script>
+(function () {  // web version: offline cache, keep the data, and a hint for adding the app to the iPhone home screen
+  if (window.Android) return;
+  try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  var seen = false; try { seen = localStorage.getItem('ap.a2hs') === '1'; } catch (e) {}
+  if (!ios || standalone || seen) return;
+  var lang = 'uk'; try { lang = localStorage.getItem('ap.lang') || 'ru'; } catch (e) {}
+  var txt = { uk: ['Встановіть Gearbin на iPhone', 'Натисніть «Поділитися» ⬆️ внизу Safari, потім «На екран «Додому»». Програма працюватиме як застосунок, навіть без інтернету.', 'Зрозуміло'],
+              ru: ['Установите Gearbin на iPhone', 'Нажмите «Поделиться» ⬆️ внизу Safari, затем «На экран «Домой»». Программа будет работать как приложение, даже без интернета.', 'Понятно'],
+              en: ['Install Gearbin on your iPhone', 'Tap Share ⬆️ at the bottom of Safari, then “Add to Home Screen”. It will work like an app, even offline.', 'Got it'] }[lang] || null;
+  if (!txt) return;
+  addEventListener('load', function () {
+    var b = document.createElement('div'); b.id = 'a2hs';
+    b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;background:#1d1d1f;color:#fff;border-radius:18px;padding:14px 16px;font:15px/1.35 -apple-system,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)';
+    b.innerHTML = '<b style="font-size:16px">' + txt[0] + '</b><div style="margin:6px 0 10px;opacity:.9">' + txt[1] + '</div><button style="background:#34c759;color:#fff;border:0;border-radius:12px;padding:9px 16px;font:600 15px -apple-system,system-ui">' + txt[2] + '</button>';
+    b.querySelector('button').onclick = function () { b.remove(); try { localStorage.setItem('ap.a2hs', '1'); } catch (e) {} };
+    document.body.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>
